@@ -512,7 +512,7 @@ void wkeJSBindFunction(const char* name, wkeJSNativeFunction fn, unsigned int ar
 {
     for (unsigned int i = 0; i < s_jsFunctions.size(); ++i)
     {
-        if (s_jsFunctions[i].funcType == JS_FUNC 
+        if (s_jsFunctions[i].funcType == JS_FUNC
           &&strncmp(name, s_jsFunctions[i].name, MAX_NAME_LENGTH) == 0)
         {
             s_jsFunctions[i].fn = fn;
@@ -535,7 +535,7 @@ void wkeJSBindGetter(const char* name, wkeJSNativeFunction fn)
 {
     for (unsigned int i = 0; i < s_jsFunctions.size(); ++i)
     {
-        if (s_jsFunctions[i].funcType == JS_GETTER 
+        if (s_jsFunctions[i].funcType == JS_GETTER
           &&strncmp(name, s_jsFunctions[i].name, MAX_NAME_LENGTH) == 0)
         {
             s_jsFunctions[i].fn = fn;
@@ -557,7 +557,7 @@ void wkeJSBindSetter(const char* name, wkeJSNativeFunction fn)
 {
     for (unsigned int i = 0; i < s_jsFunctions.size(); ++i)
     {
-        if (s_jsFunctions[i].funcType == JS_SETTER 
+        if (s_jsFunctions[i].funcType == JS_SETTER
           &&strncmp(name, s_jsFunctions[i].name, MAX_NAME_LENGTH) == 0)
         {
             s_jsFunctions[i].fn = fn;
@@ -669,7 +669,7 @@ WKE_API wkeJSValue wkeJSObject(wkeJSState* es, wkeJSData* data)
     classDef.setProperty = objectSetPropertyCallback;
     classDef.finalize = objectFinalize;
 
-    JSClassRef globalClass = JSClassCreate(&classDef);  
+    JSClassRef globalClass = JSClassCreate(&classDef);
     JSObjectRef obj = JSObjectMake(ctx, globalClass, NULL);
     JSObjectSetPrivate(obj ,data);
 
@@ -677,7 +677,7 @@ WKE_API wkeJSValue wkeJSObject(wkeJSState* es, wkeJSData* data)
     return (wkeJSValue)JSC::JSValue::encode(value);
 }
 
-WKE_API wkeJSValue wkeJSFunction(wkeJSState* es, wkeJSData* data)
+WKE_API wkeJSValue wkeJSSetFunction(wkeJSState* es, wkeJSData* data)
 {
     JSC::ExecState* exec = (JSC::ExecState*)es;
     JSC::JSGlobalObject* globalObject = (JSC::JSGlobalObject*)exec->lexicalGlobalObject();
@@ -687,7 +687,7 @@ WKE_API wkeJSValue wkeJSFunction(wkeJSState* es, wkeJSData* data)
     classDef.finalize = objectFinalize;
     classDef.callAsFunction = objectCallAsFunctionCallback;
 
-    JSClassRef globalClass = JSClassCreate(&classDef);  
+    JSClassRef globalClass = JSClassCreate(&classDef);
     JSObjectRef obj = JSObjectMake(ctx, globalClass, NULL);
     JSObjectSetPrivate(obj ,data);
 
@@ -696,7 +696,7 @@ WKE_API wkeJSValue wkeJSFunction(wkeJSState* es, wkeJSData* data)
 }
 
 
-WKE_API wkeJSData* wkeJSGetData(wkeJSState* es, wkeJSValue object)
+WKE_API wkeJSData* wkeJSGetFunction(wkeJSState* es, wkeJSValue object)
 {
     JSC::ExecState* exec = (JSC::ExecState*)es;
     JSC::JSValue val = JSC::JSValue::decode((JSC::EncodedJSValue)object);

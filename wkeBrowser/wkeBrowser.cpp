@@ -264,7 +264,7 @@ struct BindTestFunction
         data->callAsFunction = js_callAsFunction;
         data->finalize = js_releaseFunction;
 
-        wkeJSValue func = wkeJSFunction(es, data);
+        wkeJSValue func = wkeJSSetFunction(es, data);
         wkeJSSetGlobal(es, "popup", func);
     }
 
@@ -276,7 +276,7 @@ struct BindTestFunction
         data->callAsFunction = js_callAsFunction;
         data->finalize = js_releaseFunction;
 
-        wkeJSValue func = wkeJSFunction(es, data);
+        wkeJSValue func = wkeJSSetFunction(es, data);
         wkeJSSet(es, obj, "popup", func);
     }
 };
@@ -304,7 +304,7 @@ public:
 protected:
 	static bool js_setObjectProp(wkeJSState* es, wkeJSValue object, const char* propertyName, wkeJSValue value)
 	{
-		BindTestObject* pthis = (BindTestObject*)wkeJSGetData(es, object);
+		BindTestObject* pthis = (BindTestObject*)wkeJSGetFunction(es, object);
 		if (strcmp(propertyName, "value") == 0)
 			return pthis->m_value = wkeJSToInt(es, value), true;
 		else
@@ -340,11 +340,11 @@ protected:
 
 		static wkeJSValue js_callAsFunction(wkeJSState* es, wkeJSValue object, wkeJSValue* args, int argCount)
 		{
-			BindTestMsgbox* pthis = (BindTestMsgbox*)wkeJSGetData(es, object);
-    
+			BindTestMsgbox* pthis = (BindTestMsgbox*)wkeJSGetFunction(es, object);
+
             wchar_t text[1025] = { 0 };
             wchar_t title[1025] = { 0 };
-            
+
 			if (argCount >= 1)
 				wcsncpy(text, wkeJSToTempStringW(es, wkeJSParam(es, 0)), 1024);
 			if (argCount >= 2)
@@ -360,13 +360,13 @@ protected:
 
 	static wkeJSValue js_getObjectProp(wkeJSState* es, wkeJSValue object, const char* propertyName)
 	{
-		BindTestObject* pthis = (BindTestObject*)wkeJSGetData(es, object);
+		BindTestObject* pthis = (BindTestObject*)wkeJSGetFunction(es, object);
 		if (strcmp(propertyName, "value") == 0)
 			return wkeJSInt(es, pthis->m_value);
 
 		else if (strcmp(propertyName, "msgbox") == 0)
 		{
-			return wkeJSFunction(es, new BindTestMsgbox(pthis));
+			return wkeJSSetFunction(es, new BindTestMsgbox(pthis));
 		}
 		else
 			return wkeJSUndefined(es);
@@ -450,18 +450,18 @@ int APIENTRY _tWinMain(HINSTANCE hInstance,
     unsigned int ms3 = t3.GetTime();
 
     hURLBarWnd = CreateWindow(L"EDIT", 0,
-        WS_CHILD | WS_VISIBLE | WS_BORDER | ES_LEFT | ES_AUTOVSCROLL, 
+        WS_CHILD | WS_VISIBLE | WS_BORDER | ES_LEFT | ES_AUTOVSCROLL,
         0, 0, 0, 0,
         hMainWnd,
         0,
         hInstance, 0);
 
     registerWebViewWindowClass();
-    hViewWindow = CreateWindow(wkeWebViewClassName, 0, 
+    hViewWindow = CreateWindow(wkeWebViewClassName, 0,
         WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN,
-        0, 0, 0, 0, 
-        hMainWnd, 
-        0, 
+        0, 0, 0, 0,
+        hMainWnd,
+        0,
         hInstance, 0);
 
     //有窗口句柄插件必须设置
@@ -613,7 +613,7 @@ void saveBitmap(void* pixels, int w, int h, const wchar_t* title)
     BITMAPFILEHEADER fileHdr = {0};
     BITMAPINFOHEADER infoHdr = {0};
     FILE * fp = NULL;
-    
+
     fileHdr.bfType = 0x4d42; //'BM'
     fileHdr.bfOffBits = sizeof(fileHdr) + sizeof(infoHdr);
     fileHdr.bfSize = w * h * 4 + fileHdr.bfOffBits;
@@ -657,10 +657,10 @@ void takeScreenshot()
     if (g_webView == NULL)
         return;
 
-    wkeRunJS(g_webView, "document.body.style.overflow='hidden'");	
+    wkeRunJS(g_webView, "document.body.style.overflow='hidden'");
 	int w = wkeGetContentWidth(g_webView);
 	int h = wkeGetContentHeight(g_webView);
-    
+
     int oldwidth = wkeGetWidth(g_webView);
     int oldheight = wkeGetHeight(g_webView);
     wkeResize(g_webView, w, h);
@@ -742,12 +742,12 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 if (state & MF_CHECKED)
                 {
                     wkeSetEditable(g_webView, false);
-                    CheckMenuItem(hMenu, ID_SET_EDITABLE, MF_BYCOMMAND | MF_UNCHECKED); 
+                    CheckMenuItem(hMenu, ID_SET_EDITABLE, MF_BYCOMMAND | MF_UNCHECKED);
                 }
                 else
                 {
                     wkeSetEditable(g_webView, true);
-                    CheckMenuItem(hMenu, ID_SET_EDITABLE, MF_BYCOMMAND | MF_CHECKED); 
+                    CheckMenuItem(hMenu, ID_SET_EDITABLE, MF_BYCOMMAND | MF_CHECKED);
                 }
             }
             break;
@@ -1066,7 +1066,7 @@ LRESULT CALLBACK WebViewWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
         handled = false;
         break;
 	}
-    
+
     if (!handled)
         return DefWindowProc(hWnd, message, wParam, lParam);
 
@@ -1114,7 +1114,7 @@ LRESULT CALLBACK UrlEditProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
     if (message == WM_CHAR && wParam == 13) //Enter Key
     {
 		wchar_t url[MAX_URL_LENGTH] = {0};
-        *((LPWORD)url) = MAX_URL_LENGTH; 
+        *((LPWORD)url) = MAX_URL_LENGTH;
         int len = SendMessage(hDlg, EM_GETLINE, 0, (LPARAM)url);
         if (len == 0)
             return 0;
@@ -1175,7 +1175,7 @@ LRESULT CALLBACK UrlEditProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
 		}
         return 0;
     }
-    
+
     return (LRESULT)CallWindowProc((WNDPROC)DefEditProc,hDlg,message,wParam,lParam);
 }
 
