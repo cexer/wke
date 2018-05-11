@@ -1,5 +1,5 @@
 /*
- * 
+ *
  * BlzFans@hotmail.com
  * http://wke.sf.net
  * http://www.github.com/BlzFans/wke
@@ -34,7 +34,7 @@
 
 
 
-typedef struct 
+typedef struct
 {
     int x;
     int y;
@@ -124,7 +124,7 @@ typedef enum
 
 } wkeProxyType;
 
-typedef struct 
+typedef struct
 {
    wkeProxyType type;
    char hostname[100];
@@ -134,13 +134,13 @@ typedef struct
 
 } wkeProxy;
 
-enum wkeSettingMask 
+enum wkeSettingMask
 {
     WKE_SETTING_PROXY = 1,
     WKE_SETTING_COOKIE_FILE_PATH = 1<<1
 };
 
-typedef struct 
+typedef struct
 {
     wkeProxy proxy;
     char cookieFilePath[1024];
@@ -189,20 +189,51 @@ WKE_API void        WKE_CALL wkeSetTransparent(wkeWebView* webView, bool transpa
 
 WKE_API void        WKE_CALL wkeSetUserAgent(wkeWebView* webView, const utf8* userAgent);
 WKE_API void        WKE_CALL wkeSetUserAgentW(wkeWebView* webView, const wchar_t* userAgent);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeSetUserAgent     wkeSetUserAgentW
+#else
+    #define wkeSetUserAgent     wkeSetUserAgent
+#endif
 
 WKE_API void        WKE_CALL wkeLoadURL(wkeWebView* webView, const utf8* url);
 WKE_API void        WKE_CALL wkeLoadURLW(wkeWebView* webView, const wchar_t* url);
-WKE_API void        WKE_CALL wkePostURL(wkeWebView* wkeView,const utf8* url, const char* postData,int  postLen); 
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeLoadURL     wkeLoadURLW
+#else
+    #define wkeLoadURL     wkeLoadURL
+#endif
+
+WKE_API void        WKE_CALL wkePostURL(wkeWebView* wkeView,const utf8* url, const char* postData,int  postLen);
 WKE_API void        WKE_CALL wkePostURLW(wkeWebView* wkeView,const wchar_t* url, const char* postData, int postLen);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkePostURL     wkePostURLW
+#else
+    #define wkePostURL     wkePostURL
+#endif
 
 WKE_API void        WKE_CALL wkeLoadHTML(wkeWebView* webView, const utf8* html);
 WKE_API void        WKE_CALL wkeLoadHTMLW(wkeWebView* webView, const wchar_t* html);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeLoadHTML     wkeLoadHTMLW
+#else
+    #define wkeLoadHTML     wkeLoadHTML
+#endif
 
 WKE_API void        WKE_CALL wkeLoadFile(wkeWebView* webView, const utf8* filename);
 WKE_API void        WKE_CALL wkeLoadFileW(wkeWebView* webView, const wchar_t* filename);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeLoadFile     wkeLoadFileW
+#else
+    #define wkeLoadFile     wkeLoadFile
+#endif
 
 WKE_API void        WKE_CALL wkeLoad(wkeWebView* webView, const utf8* str);
 WKE_API void        WKE_CALL wkeLoadW(wkeWebView* webView, const wchar_t* str);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeLoad     wkeLoadW
+#else
+    #define wkeLoad     wkeLoad
+#endif
 
 WKE_API bool        WKE_CALL wkeIsLoading(wkeWebView* webView);
 WKE_API bool        WKE_CALL wkeIsLoadingSucceeded(wkeWebView* webView);
@@ -214,6 +245,11 @@ WKE_API void        WKE_CALL wkeReload(wkeWebView* webView);
 
 WKE_API const utf8* WKE_CALL wkeGetTitle(wkeWebView* webView);
 WKE_API const wchar_t* WKE_CALL wkeGetTitleW(wkeWebView* webView);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeGetTitle     wkeGetTitleW
+#else
+    #define wkeGetTitle     wkeGetTitle
+#endif
 
 WKE_API void        WKE_CALL wkeResize(wkeWebView* webView, int w, int h);
 WKE_API int         WKE_CALL wkeGetWidth(wkeWebView* webView);
@@ -249,6 +285,11 @@ WKE_API void        WKE_CALL wkeEditorDelete(wkeWebView* webView);
 
 WKE_API const wchar_t* WKE_CALL wkeGetCookieW(wkeWebView* webView);
 WKE_API const utf8* WKE_CALL wkeGetCookie(wkeWebView* webView);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeGetCookie     wkeGetCookieW
+#else
+    #define wkeGetCookie     wkeGetCookie
+#endif
 WKE_API void        WKE_CALL wkeSetCookieEnabled(wkeWebView* webView, bool enable);
 WKE_API bool        WKE_CALL wkeIsCookieEnabled(wkeWebView* webView);
 
@@ -269,6 +310,11 @@ WKE_API wkeRect     WKE_CALL wkeGetCaretRect(wkeWebView* webView);
 
 WKE_API wkeJSValue WKE_CALL wkeRunJS(wkeWebView* webView, const utf8* script);
 WKE_API wkeJSValue WKE_CALL wkeRunJSW(wkeWebView* webView, const wchar_t* script);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeRunJS     wkeRunJSW
+#else
+    #define wkeRunJS     wkeRunJS
+#endif
 
 WKE_API wkeJSState* WKE_CALL wkeGlobalExec(wkeWebView* webView);
 
@@ -287,9 +333,19 @@ WKE_API void*       WKE_CALL wkeGetHostWindow(wkeWebView* webWindow);
 
 WKE_API const utf8* WKE_CALL wkeGetString(const wkeString* string);
 WKE_API const wchar_t* WKE_CALL wkeGetStringW(const wkeString* string);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeGetString     wkeGetStringW
+#else
+    #define wkeGetString     wkeGetString
+#endif
 
 WKE_API void        WKE_CALL wkeSetString(wkeString* string, const utf8* str, size_t len);
 WKE_API void        WKE_CALL wkeSetStringW(wkeString* string, const wchar_t* str, size_t len);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeSetString     wkeSetStringW
+#else
+    #define wkeSetString     wkeSetString
+#endif
 
 typedef void      (WKE_CALL *wkeTitleChangedCallback)(wkeWebView* webView, void* param, const wkeString* title);
 WKE_API void        WKE_CALL wkeOnTitleChanged(wkeWebView* webView, wkeTitleChangedCallback callback, void* callbackParam);
@@ -310,7 +366,7 @@ typedef bool      (WKE_CALL *wkePromptBoxCallback)(wkeWebView* webView, void* pa
 WKE_API void        WKE_CALL wkeOnPromptBox(wkeWebView* webView, wkePromptBoxCallback callback, void* callbackParam);
 
 
-typedef enum 
+typedef enum
 {
     WKE_MESSAGE_SOURCE_HTML,
     WKE_MESSAGE_SOURCE_XML,
@@ -321,7 +377,7 @@ typedef enum
 
 } wkeMessageSource;
 
-typedef enum 
+typedef enum
 {
     WKE_MESSAGE_TYPE_LOG,
     WKE_MESSAGE_TYPE_DIR,
@@ -334,7 +390,7 @@ typedef enum
 
 } wkeMessageType;
 
-typedef enum 
+typedef enum
 {
     WKE_MESSAGE_LEVEL_TIP,
     WKE_MESSAGE_LEVEL_LOG,
@@ -375,7 +431,7 @@ typedef bool      (WKE_CALL *wkeNavigationCallback)(wkeWebView* webView, void* p
 WKE_API void        WKE_CALL wkeOnNavigation(wkeWebView* webView, wkeNavigationCallback callback, void* param);
 
 
-typedef struct  
+typedef struct
 {
     wkeNavigationType navigationType;
     wkeString* url;
@@ -453,6 +509,11 @@ WKE_API void        WKE_CALL wkeResizeWindow(wkeWebView* webWindow, int width, i
 
 WKE_API void        WKE_CALL wkeSetWindowTitle(wkeWebView* webWindow, const utf8* title);
 WKE_API void        WKE_CALL wkeSetWindowTitleW(wkeWebView* webWindow, const wchar_t* title);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeSetWindowTitle     wkeSetWindowTitleW
+#else
+    #define wkeSetWindowTitle     wkeSetWindowTitle
+#endif
 
 
 /***JavaScript Bind***/
@@ -496,6 +557,11 @@ WKE_API double      WKE_CALL wkeJSToDouble(wkeJSState* es, wkeJSValue v);
 WKE_API bool        WKE_CALL wkeJSToBool(wkeJSState* es, wkeJSValue v);
 WKE_API const utf8* WKE_CALL wkeJSToTempString(wkeJSState* es, wkeJSValue v);
 WKE_API const wchar_t* WKE_CALL wkeJSToTempStringW(wkeJSState* es, wkeJSValue v);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeJSToTempString     wkeJSToTempStringW
+#else
+    #define wkeJSToTempString     wkeJSToTempString
+#endif
 
 WKE_API wkeJSValue  WKE_CALL wkeJSInt(wkeJSState* es, int n);
 WKE_API wkeJSValue  WKE_CALL wkeJSFloat(wkeJSState* es, float f);
@@ -509,6 +575,11 @@ WKE_API wkeJSValue  WKE_CALL wkeJSFalse(wkeJSState* es);
 
 WKE_API wkeJSValue  WKE_CALL wkeJSString(wkeJSState* es, const utf8* str);
 WKE_API wkeJSValue  WKE_CALL wkeJSStringW(wkeJSState* es, const wchar_t* str);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeJSString     wkeJSStringW
+#else
+    #define wkeJSString     wkeJSString
+#endif
 WKE_API wkeJSValue  WKE_CALL wkeJSEmptyObject(wkeJSState* es);
 WKE_API wkeJSValue  WKE_CALL wkeJSEmptyArray(wkeJSState* es);
 
@@ -532,8 +603,8 @@ typedef struct __wkeJSData
 } wkeJSData;
 
 WKE_API wkeJSValue  WKE_CALL wkeJSObject(wkeJSState* es, wkeJSData* obj);
-WKE_API wkeJSValue  WKE_CALL wkeJSFunction(wkeJSState* es, wkeJSData* obj);
-WKE_API wkeJSData*  WKE_CALL wkeJSGetData(wkeJSState* es, wkeJSValue object);
+WKE_API wkeJSValue  WKE_CALL wkeJSSetFunction(wkeJSState* es, wkeJSData* obj);
+WKE_API wkeJSData*  WKE_CALL wkeJSGetFunction(wkeJSState* es, wkeJSValue object);
 
 WKE_API wkeJSValue  WKE_CALL wkeJSGet(wkeJSState* es, wkeJSValue object, const char* prop);
 WKE_API void       WKE_CALL wkeJSSet(wkeJSState* es, wkeJSValue object, const char* prop, wkeJSValue v);
@@ -550,6 +621,11 @@ WKE_API wkeWebView* WKE_CALL wkeJSGetWebView(wkeJSState* es);
 
 WKE_API wkeJSValue  WKE_CALL wkeJSEval(wkeJSState* es, const utf8* str);
 WKE_API wkeJSValue  WKE_CALL wkeJSEvalW(wkeJSState* es, const wchar_t* str);
+#if defined(UNICODE) || defined(_UNICODE)
+    #define wkeJSEval     wkeJSEvalW
+#else
+    #define wkeJSEval     wkeJSEval
+#endif
 
 WKE_API wkeJSValue  WKE_CALL wkeJSCall(wkeJSState* es, wkeJSValue func, wkeJSValue thisObject, wkeJSValue* args, int argCount);
 WKE_API wkeJSValue  WKE_CALL wkeJSCallGlobal(wkeJSState* es, wkeJSValue func, wkeJSValue* args, int argCount);
@@ -560,7 +636,7 @@ WKE_API void       WKE_CALL wkeJSSetGlobal(wkeJSState* es, const char* prop, wke
 
 WKE_API void       WKE_CALL  wkeJSAddRef(wkeJSState* es, wkeJSValue v);
 WKE_API void       WKE_CALL  wkeJSReleaseRef(wkeJSState* es, wkeJSValue v);
-WKE_API void       WKE_CALL  wkeJSCollectGarbge(); 
+WKE_API void       WKE_CALL  wkeJSCollectGarbge();
 
 
 
