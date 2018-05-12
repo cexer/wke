@@ -264,7 +264,7 @@ struct BindTestFunction
         data->callAsFunction = js_callAsFunction;
         data->finalize = js_releaseFunction;
 
-        wkeJSValue func = wkeJSFunction(es, data);
+        wkeJSValue func = wkeJSSetFunction(es, data);
         wkeJSSetGlobal(es, "popup", func);
     }
 
@@ -276,7 +276,7 @@ struct BindTestFunction
         data->callAsFunction = js_callAsFunction;
         data->finalize = js_releaseFunction;
 
-        wkeJSValue func = wkeJSFunction(es, data);
+        wkeJSValue func = wkeJSSetFunction(es, data);
         wkeJSSet(es, obj, "popup", func);
     }
 };
@@ -304,7 +304,7 @@ public:
 protected:
 	static bool js_setObjectProp(wkeJSState* es, wkeJSValue object, const char* propertyName, wkeJSValue value)
 	{
-		BindTestObject* pthis = (BindTestObject*)wkeJSGetData(es, object);
+		BindTestObject* pthis = (BindTestObject*)wkeJSGetFunction(es, object);
 		if (strcmp(propertyName, "value") == 0)
 			return pthis->m_value = wkeJSToInt(es, value), true;
 		else
@@ -340,7 +340,7 @@ protected:
 
 		static wkeJSValue js_callAsFunction(wkeJSState* es, wkeJSValue object, wkeJSValue* args, int argCount)
 		{
-			BindTestMsgbox* pthis = (BindTestMsgbox*)wkeJSGetData(es, object);
+			BindTestMsgbox* pthis = (BindTestMsgbox*)wkeJSGetFunction(es, object);
     
             wchar_t text[1025] = { 0 };
             wchar_t title[1025] = { 0 };
@@ -360,13 +360,13 @@ protected:
 
 	static wkeJSValue js_getObjectProp(wkeJSState* es, wkeJSValue object, const char* propertyName)
 	{
-		BindTestObject* pthis = (BindTestObject*)wkeJSGetData(es, object);
+		BindTestObject* pthis = (BindTestObject*)wkeJSGetFunction(es, object);
 		if (strcmp(propertyName, "value") == 0)
 			return wkeJSInt(es, pthis->m_value);
 
 		else if (strcmp(propertyName, "msgbox") == 0)
 		{
-			return wkeJSFunction(es, new BindTestMsgbox(pthis));
+			return wkeJSSetFunction(es, new BindTestMsgbox(pthis));
 		}
 		else
 			return wkeJSUndefined(es);
