@@ -532,8 +532,8 @@ typedef struct __wkeJSData
 } wkeJSData;
 
 WKE_API wkeJSValue  WKE_CALL wkeJSObject(wkeJSState* es, wkeJSData* obj);
-WKE_API wkeJSValue  WKE_CALL wkeJSFunction(wkeJSState* es, wkeJSData* obj);
-WKE_API wkeJSData*  WKE_CALL wkeJSGetData(wkeJSState* es, wkeJSValue object);
+WKE_API wkeJSValue  WKE_CALL wkeJSSetFunction(wkeJSState* es, wkeJSData* obj);
+WKE_API wkeJSData*  WKE_CALL wkeJSGetFunction(wkeJSState* es, wkeJSValue object);
 
 WKE_API wkeJSValue  WKE_CALL wkeJSGet(wkeJSState* es, wkeJSValue object, const char* prop);
 WKE_API void       WKE_CALL wkeJSSet(wkeJSState* es, wkeJSValue object, const char* prop, wkeJSValue v);

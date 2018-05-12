@@ -677,7 +677,7 @@ WKE_API wkeJSValue wkeJSObject(wkeJSState* es, wkeJSData* data)
     return (wkeJSValue)JSC::JSValue::encode(value);
 }
 
-WKE_API wkeJSValue wkeJSFunction(wkeJSState* es, wkeJSData* data)
+WKE_API wkeJSValue wkeJSSetFunction(wkeJSState* es, wkeJSData* data)
 {
     JSC::ExecState* exec = (JSC::ExecState*)es;
     JSC::JSGlobalObject* globalObject = (JSC::JSGlobalObject*)exec->lexicalGlobalObject();
@@ -696,7 +696,7 @@ WKE_API wkeJSValue wkeJSFunction(wkeJSState* es, wkeJSData* data)
 }
 
 
-WKE_API wkeJSData* wkeJSGetData(wkeJSState* es, wkeJSValue object)
+WKE_API wkeJSData* wkeJSGetFunction(wkeJSState* es, wkeJSValue object)
 {
     JSC::ExecState* exec = (JSC::ExecState*)es;
     JSC::JSValue val = JSC::JSValue::decode((JSC::EncodedJSValue)object);

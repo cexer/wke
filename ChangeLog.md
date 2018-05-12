@@ -1,4 +1,9 @@
-﻿#### 2016-11-09 10:53 修正更新 libcurl 之后 wkeSetFileSystem 无效的问题。
+﻿#### 2018-05-11 21:49 规范JS函数
+* 函数名改动如下：
+    - wkeJSFunction -> wkeJSSetFunction
+    - wkeJSGetData -> wkeJSGetFunction
+
+#### 2016-11-09 10:53 修正更新 libcurl 之后 wkeSetFileSystem 无效的问题。
 * 修正更新 libcurl 之后 wkeSetFileSystem 无效的问题，失效是因为 libcurl 的函数没有替换为 wkeSetFileSystem 设置的。
 * wkexe.exe 增加 --useragent 参数设置 UserAgent。
 
