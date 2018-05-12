@@ -1,5 +1,4 @@
 ﻿#### 2018-05-11 21:49 规范JS函数
-* 添加 ANSI/UNICODE 接口宏定义
 * 函数名改动如下：
     - wkeJSFunction -> wkeJSSetFunction
     - wkeJSGetData -> wkeJSGetFunction
