@@ -236,6 +236,11 @@ void wkeLoadW(wkeWebView* webView, const wchar_t* str)
     return webView->load(str);
 }
 
+bool wkeIsLoading(wkeWebView* webView)
+{
+    return webView && webView->mainFrame() && webView->mainFrame()->loader()->isLoading();
+}
+
 bool wkeIsLoadingSucceeded(wkeWebView* webView)
 {
     return webView->isLoadingSucceeded();
