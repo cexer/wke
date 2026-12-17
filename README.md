@@ -72,7 +72,19 @@ In this example closing the popup destroys its view. The callback posts `WM_QUIT
 
 An embedded view signals its first pending change with `wkeOnRepaintRequested`. Invalidate the host window there. In `WM_PAINT` call `wkeRepaintIfNeeded` and copy the result from `wkeGetViewDC`. Windows can merge multiple changes before painting. The [rendering guide](https://cexer.github.io/wke/rendering.html) shows the complete sequence.
 
-[ZionJS](https://github.com/cexer/zionjs) builds XML components and LuaJIT templates on top of WKE. [ZTrayIt](https://github.com/cexer/ztrayit) shows how a tray application keeps its own message loop.
+## Built with WKE
+
+### [ZionJS](https://github.com/cexer/zionjs)
+
+ZionJS uses LuaJIT to compile XML component templates into HTML that WKE renders in the same process. The [component gallery](https://github.com/cexer/zionjs/blob/master/bin/tests/gallary.xml) shows the Win98 theme.
+
+[![ZionJS component gallery in the Win98 theme](https://cexer.github.io/wke/zionjs.png)](https://cexer.github.io/wke/zionjs.png)
+
+### [ZTrayIt](https://github.com/cexer/ztrayit)
+
+ZTrayIt builds its [settings window](https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml) with ZionJS and WKE. The native application keeps its own message loop to manage tray icons and windows.
+
+[![ZTrayIt global settings](https://cexer.github.io/wke/ztrayit.png)](https://cexer.github.io/wke/ztrayit.png)
 
 ## Repository map
 
@@ -86,8 +98,6 @@ An embedded view signals its first pending change with `wkeOnRepaintRequested`. 
 | [examples/hello/](examples/hello/) | Minimal C application with a working native callback |
 | [3rd_src/](3rd_src/) and [WebKitLibraries/](WebKitLibraries/) | Third-party code and older build dependencies |
 | [Document/](Document/) and [ChangeLog.md](ChangeLog.md) | Historical material, including the [archived README](Document/README-legacy.md) |
-
-
 
 ## Credits and licensing
 

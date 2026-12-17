@@ -72,7 +72,19 @@ int main(void) {
 
 嵌入模式下，首次出现待绘制区域时，WKE 通过 `wkeOnRepaintRequested` 通知宿主。回调里请求重绘，让 Windows 合并多次更新。在 `WM_PAINT` 中调用 `wkeRepaintIfNeeded`，从 `wkeGetViewDC` 取得绘制结果并复制到窗口。详见[绘制与输入](https://cexer.github.io/wke/zh/rendering.html)。
 
-[ZionJS](https://github.com/cexer/zionjs) 在 WKE 上提供 XML 声明式组件和 LuaJIT 模板。[ZTrayIt](https://github.com/cexer/ztrayit) 展示了托盘程序如何保留自己的消息循环。
+## 使用 WKE 的项目
+
+### [ZionJS](https://github.com/cexer/zionjs)
+
+ZionJS 用 LuaJIT 把 XML 组件模板编译为 HTML，交给 WKE 在进程内绘制。下面的 [组件示例](https://github.com/cexer/zionjs/blob/master/bin/tests/gallary.xml) 展示了 Win98 主题下的常用控件。
+
+[![ZionJS 组件示例，Win98 主题](https://cexer.github.io/wke/zh/zionjs.png)](https://cexer.github.io/wke/zh/zionjs.png)
+
+### [ZTrayIt](https://github.com/cexer/ztrayit)
+
+ZTrayIt 用 ZionJS 和 WKE 构建[设置窗口](https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml)。原生程序保留自己的消息循环，管理托盘图标和窗口。
+
+[![ZTrayIt 全局设置](https://cexer.github.io/wke/zh/ztrayit.png)](https://cexer.github.io/wke/zh/ztrayit.png)
 
 ## 仓库结构
 
@@ -86,8 +98,6 @@ int main(void) {
 | [examples/hello/](examples/hello/) | 可直接编译的 C 示例，含原生回调 |
 | [3rd_src/](3rd_src/) 和 [WebKitLibraries/](WebKitLibraries/) | 第三方源码和旧工程依赖 |
 | [Document/](Document/) 和 [ChangeLog.md](ChangeLog.md) | 历史资料，含[旧版 README](Document/README-legacy.md) |
-
-
 
 ## 致谢与许可
 

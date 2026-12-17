@@ -108,6 +108,19 @@ def start():
     text+='<h2>'+tr('2. Link your application','2. 接入应用')+'</h2>'+markdown(tr('Use `include/` for headers and `lib/` for libraries. Link `wke.lib` and copy `wke.dll` next to the executable. A compatible Microsoft Visual C++ x64 runtime is required.','头文件目录用 `include/`，库目录用 `lib/`。链接 `wke.lib`，把 `wke.dll` 放到可执行文件旁。运行环境需要兼容的微软 x64 Visual C++ 运行库。'))
     text+='<h2>'+tr('3. Open a window','3. 创建窗口')+'</h2>'+code(snippet,'c')
     text+=markdown(tr('Closing the popup destroys its view. The destroy callback signals the loop to return. Never release the same pointer twice.','关闭弹窗后视图随之销毁，销毁回调通知循环退出。不要重复释放指针。'))
+    text+='<h2 id="projects">'+tr("Built with WKE","使用 WKE 的项目")+'</h2>'
+    for name, file, width, height, alt, description in [
+        ("ZionJS", "bin/tests/gallary.xml", 760, 470, tr("ZionJS component gallery", "ZionJS 组件示例"),
+         tr("ZionJS uses LuaJIT to turn XML templates into HTML. WKE renders the controls in the host process. This gallery uses the Win98 theme.",
+            "ZionJS 用 LuaJIT 将 XML 模板编译成 HTML，由 WKE 在宿主进程内绘制控件。这里展示的是 Win98 主题。")),
+        ("ZTrayIt", "bin/ui/app.xml", 880, 660, tr("ZTrayIt global settings", "ZTrayIt 全局设置"),
+         tr("ZTrayIt uses ZionJS and WKE for its settings window. Its native message loop handles tray icons and window management.",
+            "ZTrayIt 用 ZionJS 和 WKE 构建设置窗口，原生消息循环负责托盘图标和窗口管理。"))
+    ]:
+        project = "https://github.com/cexer/" + name.lower()
+        img = name.lower() + ".png"
+        text+=f'<h3><a href="{project}">{name} ↗</a></h3><p>{description} <a href="{project}/blob/master/{file}">{file.split("/")[-1]}</a></p>'
+        text+=f'<a class="project-shot" href="{img}"><img loading="lazy" src="{img}" alt="{alt}" width="{width}" height="{height}"></a>'
     text+='<h2>'+tr('Compatibility','兼容性')+'</h2>'+markdown(tr('This is a single-process WebKit 98096 port. Use ES5, check CSS in the target DLL and load only trusted content. Do not expose native bindings to arbitrary web pages.','当前版本是单进程 WebKit 98096 移植版。脚本使用 ES5，CSS 请在目标 DLL 上实测。只加载可信内容，不向任意网页开放原生接口。'))
     return text
 
