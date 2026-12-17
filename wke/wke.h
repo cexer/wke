@@ -297,6 +297,10 @@ WKE_API void        WKE_CALL wkeOnTitleChanged(wkeWebView* webView, wkeTitleChan
 typedef void      (WKE_CALL *wkeURLChangedCallback)(wkeWebView* webView, void* param, const wkeString* url);
 WKE_API void        WKE_CALL wkeOnURLChanged(wkeWebView* webView, wkeURLChangedCallback callback, void* callbackParam);
 
+// UI thread, clean -> dirty edge. Schedule a paint; do not draw or destroy the view here.
+typedef void (WKE_CALL *wkeRepaintRequestedCallback)(wkeWebView* webView, void* param);
+WKE_API void WKE_CALL wkeOnRepaintRequested(wkeWebView* webView, wkeRepaintRequestedCallback callback, void* param);
+
 typedef void      (WKE_CALL *wkePaintUpdatedCallback)(wkeWebView* webView, void* param, const void* hdc, int x, int y, int cx, int cy);
 WKE_API void        WKE_CALL wkeOnPaintUpdated(wkeWebView* webView, wkePaintUpdatedCallback callback, void* callbackParam);
 

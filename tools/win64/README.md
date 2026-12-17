@@ -1,6 +1,6 @@
 # Windows x64 Release
 
-This is an offline port recipe for the cexer branch (WebKit 98096, DLL file version 1.2.1.3). It leaves the original Win32 solutions, libraries and demo executables in place.
+This is an offline port recipe for the cexer branch (WebKit 98096, DLL file version 1.2.1.4). It leaves the original Win32 solutions, libraries and demo executables in place.
 
 Run from the WKE checkout with Python 3.10+, VS 2022 C++ tools, Windows SDK, Ninja and CMake. Pass the local Windows WebKit porting kit checkout at revision `3d5dd6188d1e878be0fea120d7d40276585fbd95` and its populated CMake _deps folder. The kit must include msys/usr/bin. The dependency cache must contain libjpeg-src, curl-src and sqlite3-src.
 

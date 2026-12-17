@@ -454,7 +454,14 @@ namespace wke
 
     void CWebView::setDirty(bool dirty)
     {
+        const bool notify = dirty && !m_dirty;
         m_dirty = dirty;
+        if (!dirty)
+            m_dirtyArea = WebCore::IntRect();
+        else if (m_dirtyArea.isEmpty())
+            m_dirtyArea = WebCore::IntRect(0, 0, m_width, m_height);
+        if (notify && m_handler.repaintRequested)
+            m_handler.repaintRequested(this, m_handler.repaintParam);
     }
 
     bool CWebView::isDirty() const
@@ -467,7 +474,7 @@ namespace wke
         if (w > 0 && h > 0)
         {
             m_dirtyArea.unite(WebCore::IntRect(x, y, w, h));
-            m_dirty = true;
+            setDirty(true);
         }
     }
 
@@ -493,14 +500,18 @@ namespace wke
             m_graphicsContext = new WebCore::GraphicsContext(m_hdc.get(), m_transparent);
         }
 
+        // Layout can extend this frame. Invalidations raised by paint or its
+        // completion callback belong to the next frame and must survive.
+        const WebCore::IntRect painting = m_dirtyArea;
+        setDirty(false);
         m_graphicsContext->save();
 
         if (m_transparent)
-            m_graphicsContext->clearRect(m_dirtyArea);
+            m_graphicsContext->clearRect(painting);
 
-        m_graphicsContext->clip(m_dirtyArea);
+        m_graphicsContext->clip(painting);
 
-        m_mainFrame->view()->paint(m_graphicsContext, m_dirtyArea);
+        m_mainFrame->view()->paint(m_graphicsContext, painting);
 
         m_graphicsContext->restore();
         ChromeClient* client = (ChromeClient*)page()->chrome()->client();
@@ -508,12 +519,10 @@ namespace wke
 
         if(m_handler.paintUpdatedCallback)
         {
-            WebCore::IntPoint pt = m_dirtyArea.location();
-            WebCore::IntSize sz = m_dirtyArea.size();
+            WebCore::IntPoint pt = painting.location();
+            WebCore::IntSize sz = painting.size();
             m_handler.paintUpdatedCallback(this, m_handler.paintUpdatedCallbackParam, m_hdc.get(),pt.x(),pt.y(),sz.width(),sz.height());	
         }
-        m_dirtyArea = WebCore::IntRect();
-        m_dirty = false;
 
         return true;
     }
@@ -1174,6 +1183,14 @@ namespace wke
         m_handler.urlChangedCallbackParam = callbackParam;
     }
 
+    void CWebView::onRepaintRequested(wkeRepaintRequestedCallback callback, void* param)
+    {
+        m_handler.repaintRequested = callback;
+        m_handler.repaintParam = param;
+        if (callback && m_dirty)
+            callback(this, param);
+    }
+
     void CWebView::onPaintUpdated(wkePaintUpdatedCallback callback, void* callbackParam)
     {
         m_handler.paintUpdatedCallback = callback;
@@ -1492,17 +1509,24 @@ namespace wke
     }
 
 
+    DWORD CWebView::repaintDelay(DWORD now) const
+    {
+        if (!m_dirty) return INFINITE;
+        const DWORD elapsed = now - m_lastPaintTimeTick;
+        return elapsed < DWORD(m_paintInterval) ? DWORD(m_paintInterval) - elapsed : 0;
+    }
+
     bool CWebView::repaintIfNeededAfterInterval()
     {
         DWORD nowTick = timeGetTime();
-        if (nowTick - m_lastPaintTimeTick < m_paintInterval)
+        if (repaintDelay(nowTick) != 0)
             return false;
 
         bool repainted = repaintIfNeeded();
         if (!repainted)
             return false;
 
-        m_lastPaintTimeTick = timeGetTime();
+        m_lastPaintTimeTick = nowTick;
         return true;
     }
 

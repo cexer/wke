@@ -522,6 +522,11 @@ void wkeOnURLChanged(wkeWebView* webView, wkeURLChangedCallback callback, void* 
     webView->onURLChanged(callback, callbackParam);
 }
 
+void wkeOnRepaintRequested(wkeWebView* webView, wkeRepaintRequestedCallback callback, void* param)
+{
+    webView->onRepaintRequested(callback, param);
+}
+
 void wkeOnPaintUpdated(wkeWebView* webView, wkePaintUpdatedCallback callback, void* callbackParam)
 {
     webView->onPaintUpdated(callback, callbackParam);
@@ -820,28 +825,29 @@ bool wkeRepaintAllNeeded()
 int wkeRunMessageLoop(const bool *quit)
 {
     MSG msg = { 0 };
-    while (true)
+    while (!quit || !*quit)
     {
-        if (quit && *quit)
-            return 0;
-
-        //DWORD processStart = timeGetTime();
-        if (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE))
+        // Bound bursts so continuous input cannot starve rendering.
+        const DWORD start = timeGetTime();
+        for (unsigned n = 0; n < 64 && PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE); ++n)
         {
+            if (msg.message == WM_QUIT) return (int)msg.wParam;
             TranslateMessage(&msg);
-            DispatchMessage(&msg);
-
-            if (msg.message == WM_QUIT)
-                return (int)msg.wParam;
+            DispatchMessageW(&msg);
+            if (quit && *quit) return 0;
+            if (timeGetTime() - start >= 4) break;
         }
-
         wkeRepaintAllNeeded();
-
-        //DWORD processTime = timeGetTime() - processStart;
-        //if (processTime < 5)
-        //    Sleep(5 - processTime);
-        Sleep(1);
+        if (quit && *quit) break;
+        // A bare quit flag has no wait handle, so bound its idle polling delay.
+        DWORD wait = quit ? 16 : INFINITE;
+        const DWORD now = timeGetTime();
+        for (size_t i = 0; i < s_webViews.size(); ++i) {
+            DWORD delay = s_webViews[i]->repaintDelay(now);
+            if (delay < wait) wait = delay;
+        }
+        if (wait && MsgWaitForMultipleObjectsEx(0, NULL, wait, QS_ALLINPUT, MWMO_INPUTAVAILABLE) == WAIT_FAILED)
+            return -1;
     }
-
     return 0;
 }

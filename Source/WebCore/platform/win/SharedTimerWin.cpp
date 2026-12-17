@@ -70,13 +70,14 @@ static HWND timerWindowHandle = 0;
 static UINT timerFiredMessage = 0;
 static HANDLE timerQueue;
 static HANDLE timer;
+static MMRESULT frameTimer;
 static bool highResTimerActive;
 static bool processingCustomTimerMessage = false;
 static LONG pendingTimers;
 
 const LPCWSTR kTimerWindowClassName = L"TimerWindowClass";
 const int timerResolution = 1; // To improve timer resolution, we call timeBeginPeriod/timeEndPeriod with this value to increase timer resolution to 1ms.
-const int highResolutionThresholdMsec = 16; // Only activate high-res timer for sub-16ms timers (Windows can fire timers at 16ms intervals without changing the system resolution).
+const int highResolutionThresholdMsec = 20; // Include 16 and 17 ms frame timers.
 const int stopHighResTimerInMsec = 300; // Stop high-res timer after 0.3 seconds to lessen power consumption (we don't use a smaller time since oscillating between high and low resolution breaks timer accuracy on XP).
 
 enum {
@@ -146,6 +147,22 @@ static void NTAPI queueTimerProc(PVOID, BOOLEAN)
         PostMessage(timerWindowHandle, timerFiredMessage, 0, 0);
 }
 
+// The Win32 timer queue can round a 16 ms animation tick to two clock
+// ticks. Use a cancellable one-shot only while short timers are scheduled.
+// The multimedia callback never touches a frame or executes script.
+static void CALLBACK frameTimerFired(UINT, UINT, DWORD_PTR, DWORD_PTR, DWORD_PTR)
+{
+    queueTimerProc(0, FALSE);
+}
+
+static void cancelFrameTimer()
+{
+    if (frameTimer) {
+        timeKillEvent(frameTimer);
+        frameTimer = 0;
+    }
+}
+
 void setSharedTimerFireInterval(double interval)
 {
     ASSERT(sharedTimerFiredFunction);
@@ -158,6 +175,11 @@ void setSharedTimerFireInterval(double interval)
         intervalInMS = static_cast<unsigned>(interval);
 
     initializeOffScreenTimerWindow();
+    cancelFrameTimer();
+    if (timer) {
+        DeleteTimerQueueTimer(timerQueue, timer, 0);
+        timer = 0;
+    }
     bool timerSet = false;
 
     if (Settings::shouldUseHighResolutionTimers()) {
@@ -167,6 +189,19 @@ void setSharedTimerFireInterval(double interval)
                 timeBeginPeriod(timerResolution);
             }
             SetTimer(timerWindowHandle, endHighResTimerID, stopHighResTimerInMsec, 0);
+        }
+
+        if (interval > 0 && interval < highResolutionThresholdMsec) {
+            UINT delay = intervalInMS < 1 ? 1 : intervalInMS;
+            frameTimer = timeSetEvent(delay, timerResolution, frameTimerFired, 0,
+                TIME_ONESHOT | TIME_CALLBACK_FUNCTION | TIME_KILL_SYNCHRONOUS);
+            if (frameTimer) {
+                if (timerID) {
+                    KillTimer(timerWindowHandle, sharedTimerID);
+                    timerID = 0;
+                }
+                return;
+            }
         }
 
         DWORD queueStatus = LOWORD(GetQueueStatus(QS_PAINT | QS_MOUSEBUTTON | QS_KEY | QS_RAWINPUT));
@@ -185,8 +220,6 @@ void setSharedTimerFireInterval(double interval)
                 // Otherwise, delay the PostMessage via a CreateTimerQueueTimer
                 if (!timerQueue)
                     timerQueue = CreateTimerQueue();
-                if (timer)
-                    DeleteTimerQueueTimer(timerQueue, timer, 0);
                 timerSet = CreateTimerQueueTimer(&timer, timerQueue, queueTimerProc, 0, intervalInMS, 0, WT_EXECUTEINTIMERTHREAD | WT_EXECUTEONLYONCE);
             }
         }
@@ -205,6 +238,7 @@ void setSharedTimerFireInterval(double interval)
 
 void stopSharedTimer()
 {
+    cancelFrameTimer();
     if (timerQueue && timer) {
         DeleteTimerQueueTimer(timerQueue, timer, 0);
         timer = 0;

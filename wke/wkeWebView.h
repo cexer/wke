@@ -47,6 +47,8 @@ struct CWebViewHandler
     wkeURLChangedCallback urlChangedCallback;
     void* urlChangedCallbackParam;
 
+    wkeRepaintRequestedCallback repaintRequested;
+    void* repaintParam;
     wkePaintUpdatedCallback paintUpdatedCallback;
     void* paintUpdatedCallbackParam;
 
@@ -193,6 +195,8 @@ public:
     WebCore::Page* page() const { return m_page.get(); }
     WebCore::Frame* mainFrame() const { return m_mainFrame; }
 
+    void onRepaintRequested(wkeRepaintRequestedCallback callback, void* param);
+    DWORD repaintDelay(DWORD now) const;
     void onURLChanged(wkeURLChangedCallback callback, void* callbackParam);
     void onTitleChanged(wkeTitleChangedCallback callback, void* callbackParam);
     virtual void onPaintUpdated(wkePaintUpdatedCallback callback, void* callbackParam);
