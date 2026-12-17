@@ -7,3 +7,9 @@
 *.sdf
 *.opensdf
 *.cache
+
+# Local demo state, captures and editor metadata
+/demo/bin/wkeStorage/
+/demo/bin/wkeBrowserConsole.txt
+/.vs/
+__pycache__/
