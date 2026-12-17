@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
 <body><header>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side">☰</button>
-<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.4</span></a>
+<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.5</span></a>
 <a hreflang="zh-CN" href="zh/rendering.html">简体中文</a>
 <a href="https://github.com/cexer/wke">GitHub ↗</a></header>
 <div class="layout"><aside id="side"><nav><b>Handbook</b><a href="index.html">Get started</a><a href="windows.html">Windows & lifecycle</a><a aria-current="page" href="rendering.html">Painting & input</a><a href="javascript.html">JavaScript bridge</a><a href="build.html">Build & deploy</a><a href="api.html">C API reference</a><b>Examples</b><a href="https://github.com/cexer/wke/tree/master/examples/hello">Counter ↗</a><a href="https://github.com/cexer/zionjs">ZionJS ↗</a><a href="https://github.com/cexer/ztrayit">ZTrayIt ↗</a></nav></aside>
@@ -36,5 +36,5 @@ case WM_MOUSEWHEEL: {
     return 0;
 }</pre></div><p>Forward button down and up, mouse leave and context menu events separately. Capture during a drag and release on button-up. Use <code>wkeSetFocus</code> and <code>wkeKillFocus</code> for focus transitions. Send virtual keys through <code>wkeFireKeyDownEvent</code> and <code>wkeFireKeyUpEvent</code>, and character messages through <code>wkeFireKeyPressEvent</code>.</p><h2>Resize and teardown</h2><p>On WM_SIZE, resize to the positive client dimensions. On a DPI change set the zoom factor from the window DPI divided by 96. Do not apply that scale twice to pointer coordinates. Before releasing the HWND, clear the repaint callback with <code>wkeOnRepaintRequested(view, NULL, NULL)</code>, then call <code>wkeDestroyWebView</code>. See the <a href="https://github.com/cexer/zionjs/blob/master/src/wke_host.cpp">ZionJS host</a> for a complete implementation.</p>
 <footer><a href="windows.html">← Windows & lifecycle</a><a href="javascript.html">JavaScript bridge →</a></footer>
-<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">Licenses</a> · <a href="https://github.com/cexer/wke/blob/master/demo/libwke/x64/wke.h">wke.h</a></p>
+<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">Licenses</a> · <a href="https://github.com/cexer/wke/blob/master/include/wke.h">wke.h</a></p>
 </main></div></body></html>

@@ -5,14 +5,17 @@
 <link rel="stylesheet" href="../style.css"><script defer src="../site.js"></script></head>
 <body><header>
 <button id="menu" aria-label="目录" aria-expanded="false" aria-controls="side">☰</button>
-<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.4</span></a>
+<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.5</span></a>
 <a hreflang="en" href="../build.html">English</a>
 <a href="https://github.com/cexer/wke">GitHub ↗</a></header>
 <div class="layout"><aside id="side"><nav><b>使用指南</b><a href="index.html">快速开始</a><a href="windows.html">窗口与生命周期</a><a href="rendering.html">绘制与输入</a><a href="javascript.html">JavaScript 通信</a><a aria-current="page" href="build.html">构建与分发</a><a href="api.html">C 接口索引</a><b>示例项目</b><a href="https://github.com/cexer/wke/tree/master/examples/hello">Counter ↗</a><a href="https://github.com/cexer/zionjs">ZionJS ↗</a><a href="https://github.com/cexer/ztrayit">ZTrayIt ↗</a></nav></aside>
 <main><div class="eyebrow">WIN64 &nbsp; / &nbsp; 构建与分发</div><h1>构建与分发</h1><p>多数应用直接使用 Win64 开发包即可。只有需要修改引擎时，才需要准备额外的本地构建依赖。</p><h2>链接应用</h2><p>在仓库根目录打开 x64 本机工具命令提示符。构建脚本会创建输出目录并复制 DLL。</p><div class="block"><div class="tools">bat<button>复制</button></div><pre>examples\hello\build.cmd
 build\hello\hello.exe --test
-dumpbin /headers demo\libwke\x64\wke.dll
-dumpbin /dependents demo\libwke\x64\wke.dll</pre></div><p>确认输出包含 machine 8664 和 PE32+。DLL 文件版本为 1.2.1.4。wkeGetVersion 只报告主、次版本。排查版本不一致时要核对进程实际加载的 DLL。</p><h2>编译内核</h2><p>准备 VS 2022 的 C++ 桌面工具、Windows SDK、Python 3.10+、CMake 和 Ninja。按<a href="https://github.com/cexer/wke/blob/master/tools/win64/README.md">构建说明</a>准备指定版本的移植工具及离线依赖源码。单独克隆仓库不包含这些外部输入。</p><div class="block"><div class="tools">powershell<button>复制</button></div><pre>python -B tools/win64/build.py --kit $kit --deps $deps --build build/win64-release -j 20</pre></div><p>使用新输出目录。代码生成出错看 configure.log，链接失败看 compile.log。构建完成后从 out 子目录取得 DLL 和导入库。早期 Visual Studio 工程使用另一套依赖。</p><h2>分发前检查</h2><p>确保应用和 WKE 位数一致，在干净机器验证 x64 Visual C++ 运行库，并实测导航、调整尺寸、输入、绘制和退出。按实际分发的二进制核对<a href="https://github.com/cexer/wke/blob/master/LICENSES.md">许可与源码清单</a>。</p>
+dumpbin /headers bin\wke.dll
+dumpbin /dependents bin\wke.dll</pre></div><p>确认输出包含 machine 8664 和 PE32+。DLL 文件版本为 1.2.1.5。wkeGetVersion 只报告主、次版本。排查版本不一致时要核对进程实际加载的 DLL。</p><h2>编译内核</h2><p>准备 VS 2022 的 C++ 桌面工具、Windows SDK、Python 3.10+、CMake 和 Ninja。按<a href="https://github.com/cexer/wke/blob/master/tools/win64/README.md">构建说明</a>准备指定版本的移植工具及离线依赖源码。单独克隆仓库不包含这些外部输入。</p><div class="block"><div class="tools">bat<button>复制</button></div><pre>set &quot;WKE_PORT_KIT=C:\deps\port-kit&quot;
+set &quot;WKE_DEPS=C:\deps\_deps&quot;
+build.bat
+build\vs2022\Release\hello.exe --test</pre></div><p>以上是示例路径。也可以运行 <code>vs2022.bat</code> 打开 <code>vs2022/wke.sln</code>。VS 2022 默认使用 Release x64，构建引擎和示例。SDK x64 只用仓库里的 <code>include</code>、<code>lib</code> 和 <code>bin</code> 构建示例，对应 <code>build.bat sdk</code>。VS 2008 等旧工程只有 32 位配置。</p><h2>分发前检查</h2><p>确保应用和 WKE 位数一致，在干净机器验证 x64 Visual C++ 运行库，并实测导航、调整尺寸、输入、绘制和退出。按实际分发的二进制核对<a href="https://github.com/cexer/wke/blob/master/LICENSES.md">许可与源码清单</a>。</p>
 <footer><a href="javascript.html">← JavaScript 通信</a><a href="api.html">C 接口索引 →</a></footer>
-<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">许可说明</a> · <a href="https://github.com/cexer/wke/blob/master/demo/libwke/x64/wke.h">wke.h</a></p>
+<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">许可说明</a> · <a href="https://github.com/cexer/wke/blob/master/include/wke.h">wke.h</a></p>
 </main></div></body></html>

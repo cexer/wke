@@ -1,23 +1,22 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Embed WebKit in Windows · WKE</title>
+<title>Build Windows desktop UIs · WKE</title>
 <link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
 <body><header>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side">☰</button>
-<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.4</span></a>
+<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.5</span></a>
 <a hreflang="zh-CN" href="zh/index.html">简体中文</a>
 <a href="https://github.com/cexer/wke">GitHub ↗</a></header>
 <div class="layout"><aside id="side"><nav><b>Handbook</b><a aria-current="page" href="index.html">Get started</a><a href="windows.html">Windows & lifecycle</a><a href="rendering.html">Painting & input</a><a href="javascript.html">JavaScript bridge</a><a href="build.html">Build & deploy</a><a href="api.html">C API reference</a><b>Examples</b><a href="https://github.com/cexer/wke/tree/master/examples/hello">Counter ↗</a><a href="https://github.com/cexer/zionjs">ZionJS ↗</a><a href="https://github.com/cexer/ztrayit">ZTrayIt ↗</a></nav></aside>
-<main><div class="eyebrow">WIN64 &nbsp; / &nbsp; Get started</div><h1>Embed WebKit in Windows</h1><p class="lead">Use HTML and JavaScript inside a native Windows application. Start with a popup, then move the same page into your existing Win32 window.</p><div class="actions"><a href="https://github.com/cexer/wke/tree/master/demo/libwke/x64">Win64 SDK ↗</a><a href="api.html">Browse 172 functions →</a></div><div class="win"><img width="484" height="241" alt="Counter after one click" src="counter.png"></div><p>The +1 button calls a function in C. The value on the right is the integer returned to JavaScript.</p><h2>1. Build the counter</h2><p>Clone the repository. In an x64 Native Tools Command Prompt for VS 2022, change to the repository root and run these commands.</p><div class="block"><div class="tools">bat<button>Copy</button></div><pre>git clone https://github.com/cexer/wke.git
+<main><div class="eyebrow">WIN64 &nbsp; / &nbsp; Get started</div><h1>Build Windows desktop UIs</h1><p class="lead">Use HTML and JavaScript inside a native Windows application. Start with a popup, then move the same page into your existing Win32 window.</p><div class="actions"><a href="https://github.com/cexer/wke#add-wke-to-your-application">Win64 SDK ↗</a><a href="api.html">Browse 172 functions →</a></div><div class="win"><img width="484" height="241" alt="Counter after one click" src="counter.png"></div><p>The +1 button calls a function in C. The value on the right is the integer returned to JavaScript.</p><h2>1. Build the counter</h2><p>Clone the repository. In an x64 Native Tools Command Prompt for VS 2022, change to the repository root and run these commands.</p><div class="block"><div class="tools">bat<button>Copy</button></div><pre>git -c core.autocrlf=false clone https://github.com/cexer/wke.git
 cd wke
-examples\hello\build.cmd
-build\hello\hello.exe</pre></div><p><a href="https://github.com/cexer/wke/blob/master/examples/hello/main.c">Full C source ↗</a></p><h2>2. Link your application</h2><p>Add <code>demo/libwke/x64</code> to both include and library paths. Link <code>wke.lib</code> and copy <code>wke.dll</code> next to the executable. A compatible Microsoft Visual C++ x64 runtime is required.</p><h2>3. Open a window</h2><div class="block"><div class="tools">c<button>Copy</button></div><pre>#include &quot;wke.h&quot;
-
-static bool done;
+build.bat sdk
+build\vs2022\SDK\hello.exe</pre></div><p><a href="https://github.com/cexer/wke/blob/master/examples/hello/main.c">Full C source ↗</a></p><h2>2. Link your application</h2><p>Use <code>include/</code> for headers and <code>lib/</code> for libraries. Link <code>wke.lib</code> and copy <code>wke.dll</code> next to the executable. A compatible Microsoft Visual C++ x64 runtime is required.</p><h2>3. Open a window</h2><div class="block"><div class="tools">c<button>Copy</button></div><pre>#include &lt;windows.h&gt;
+#include &quot;wke.h&quot;
 
 static void WKE_CALL closed(wkeWebView* view, void* context) {
-    done = true;
+    PostQuitMessage(0);
 }
 
 int main(void) {
@@ -31,10 +30,10 @@ int main(void) {
     wkeOnWindowDestroy(view, closed, NULL);
     wkeLoadHTML(view, &quot;&lt;!doctype html&gt;&lt;h1&gt;Hello, WKE&lt;/h1&gt;&quot;);
     wkeShowWindow(view, true);
-    int result = wkeRunMessageLoop(&amp;done);
+    int result = wkeRunMessageLoop(NULL);
     wkeFinalize();
     return result;
 }</pre></div><p>Closing the popup destroys its view. The destroy callback signals the loop to return. Never release the same pointer twice.</p><h2>Compatibility</h2><p>This is a single-process WebKit 98096 port. Use ES5, check CSS in the target DLL and load only trusted content. Do not expose native bindings to arbitrary web pages.</p>
 <footer><span></span><a href="windows.html">Windows & lifecycle →</a></footer>
-<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">Licenses</a> · <a href="https://github.com/cexer/wke/blob/master/demo/libwke/x64/wke.h">wke.h</a></p>
+<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">Licenses</a> · <a href="https://github.com/cexer/wke/blob/master/include/wke.h">wke.h</a></p>
 </main></div></body></html>

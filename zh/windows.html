@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="../style.css"><script defer src="../site.js"></script></head>
 <body><header>
 <button id="menu" aria-label="目录" aria-expanded="false" aria-controls="side">☰</button>
-<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.4</span></a>
+<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.5</span></a>
 <a hreflang="en" href="../windows.html">English</a>
 <a href="https://github.com/cexer/wke">GitHub ↗</a></header>
 <div class="layout"><aside id="side"><nav><b>使用指南</b><a href="index.html">快速开始</a><a aria-current="page" href="windows.html">窗口与生命周期</a><a href="rendering.html">绘制与输入</a><a href="javascript.html">JavaScript 通信</a><a href="build.html">构建与分发</a><a href="api.html">C 接口索引</a><b>示例项目</b><a href="https://github.com/cexer/wke/tree/master/examples/hello">Counter ↗</a><a href="https://github.com/cexer/zionjs">ZionJS ↗</a><a href="https://github.com/cexer/ztrayit">ZTrayIt ↗</a></nav></aside>
@@ -18,7 +18,7 @@ wkeShowWindow(view, true);</pre></div><p>这段代码假设已经初始化。完
                            const wkeDocumentReadyInfo* info) {
     if (info-&gt;frameJSState != info-&gt;mainFrameJSState) return;
     wkeRunJS(view, &quot;document.body.className=&#x27;ready&#x27;&quot;);
-}</pre></div><p>通过 <code>wkeOnLoadingFinish</code> 区分成功、失败和取消。DOM 已就绪不代表屏幕已经出现完整画面。回调字符串需要长期使用时应立即复制。</p><h2>关闭与销毁</h2><ul><li><code>wkeOnWindowClosing</code> 返回 false 可阻止关闭。托盘程序可以在这里隐藏窗口并继续循环。</li><li><code>wkeOnWindowDestroy</code> 表示窗口生命周期结束。停止使用指针，并通知循环退出。窗口封装在 WM_DESTROY 期间释放视图。</li><li>多窗口应用建议维护存活计数，直到最后一个需要保留的窗口关闭再退出。</li></ul><h2>驱动消息循环</h2><p><code>wkeRunMessageLoop</code> 处理线程消息和计划重绘。退出标志在整个调用期间都必须有效。Win64 版本分批处理消息，再检查下一次重绘时间。如果应用已经有消息循环，可选择<a href="rendering.html">嵌入模式</a>。所有 UI 操作应在创建视图的线程执行。</p>
+}</pre></div><p>通过 <code>wkeOnLoadingFinish</code> 区分成功、失败和取消。DOM 已就绪不代表屏幕已经出现完整画面。回调字符串需要长期使用时应立即复制。</p><h2>关闭与销毁</h2><ul><li><code>wkeOnWindowClosing</code> 返回 false 可阻止关闭。托盘程序可以在这里隐藏窗口并继续循环。</li><li><code>wkeOnWindowDestroy</code> 表示窗口生命周期结束。停止使用指针，并通知循环退出。窗口封装在 WM_DESTROY 期间释放视图。</li><li>多窗口应用建议维护存活计数，直到最后一个需要保留的窗口关闭再退出。</li></ul><h2>驱动消息循环</h2><p><code>wkeRunMessageLoop</code> 处理线程消息和计划重绘。推荐调用 <code>wkeRunMessageLoop(NULL)</code>，在最后一个窗口关闭时投递 <code>WM_QUIT</code>。没有待绘制内容时可阻塞等待消息。若传入退出标志，须在调用期间保持有效，空闲时每隔约 16 ms 检查一次。Win64 版本分批处理消息，再检查下一次重绘时间。如果应用已经有消息循环，可选择<a href="rendering.html">嵌入模式</a>。所有 UI 操作应在创建视图的线程执行。</p>
 <footer><a href="index.html">← 快速开始</a><a href="rendering.html">绘制与输入 →</a></footer>
-<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">许可说明</a> · <a href="https://github.com/cexer/wke/blob/master/demo/libwke/x64/wke.h">wke.h</a></p>
+<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">许可说明</a> · <a href="https://github.com/cexer/wke/blob/master/include/wke.h">wke.h</a></p>
 </main></div></body></html>

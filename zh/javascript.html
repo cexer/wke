@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="../style.css"><script defer src="../site.js"></script></head>
 <body><header>
 <button id="menu" aria-label="目录" aria-expanded="false" aria-controls="side">☰</button>
-<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.4</span></a>
+<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.5</span></a>
 <a hreflang="en" href="../javascript.html">English</a>
 <a href="https://github.com/cexer/wke">GitHub ↗</a></header>
 <div class="layout"><aside id="side"><nav><b>使用指南</b><a href="index.html">快速开始</a><a href="windows.html">窗口与生命周期</a><a href="rendering.html">绘制与输入</a><a aria-current="page" href="javascript.html">JavaScript 通信</a><a href="build.html">构建与分发</a><a href="api.html">C 接口索引</a><b>示例项目</b><a href="https://github.com/cexer/wke/tree/master/examples/hello">Counter ↗</a><a href="https://github.com/cexer/zionjs">ZionJS ↗</a><a href="https://github.com/cexer/ztrayit">ZTrayIt ↗</a></nav></aside>
@@ -24,5 +24,5 @@ if (wkeJSIsFunction(es, callback)) {
     wkeJSCallGlobal(es, callback, args, 1);
 }</pre></div><h2>管理对象寿命</h2><ul><li><code>wkeJSState*</code> 属于当前脚本上下文。导航后重新获取，不能拿到工作线程上使用。</li><li><code>wkeJSToTempString</code> 和宽字符版本使用可复用缓冲区。需要保留结果时，在下一次转换之前复制。</li><li>如果 JS 值需要跨回调保留，使用 <code>wkeJSAddRef</code>，并在对应上下文消失前用 <code>wkeJSReleaseRef</code> 释放。返回未定义值时调用 <code>wkeJSUndefined(es)</code>，不要用数字零代替。</li></ul><h2>保护宿主</h2><p>回调应快速返回。耗时工作可以交给后台线程，结果回到 UI 线程再送入页面。通过 <code>wkeJSGetWebView</code> 可识别调用方，但同一视图可能导航到其他页面，不能仅凭句柄判断信任关系。特权绑定和任意外部网址应放在不同进程中。<a href="https://github.com/cexer/wke/blob/master/examples/hello/main.c">计数器示例</a> 只暴露简单的递增操作。</p>
 <footer><a href="rendering.html">← 绘制与输入</a><a href="build.html">构建与分发 →</a></footer>
-<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">许可说明</a> · <a href="https://github.com/cexer/wke/blob/master/demo/libwke/x64/wke.h">wke.h</a></p>
+<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">许可说明</a> · <a href="https://github.com/cexer/wke/blob/master/include/wke.h">wke.h</a></p>
 </main></div></body></html>
