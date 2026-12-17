@@ -39,4 +39,4 @@ static void WKE_CALL ready(wkeWebView* view, void* user,
 
 ## 驱动消息循环
 
-`wkeRunMessageLoop` 处理线程消息和计划重绘。退出标志在整个调用期间都必须有效。Win64 版本分批处理消息，再检查下一次重绘时间。如果应用已经有消息循环，可选择[嵌入模式](rendering.md)。所有 UI 操作应在创建视图的线程执行。
+`wkeRunMessageLoop` 处理线程消息和计划重绘。推荐调用 `wkeRunMessageLoop(NULL)`，在最后一个窗口关闭时投递 `WM_QUIT`。没有待绘制内容时可阻塞等待消息。若传入退出标志，须在调用期间保持有效，空闲时每隔约 16 ms 检查一次。Win64 版本分批处理消息，再检查下一次重绘时间。如果应用已经有消息循环，可选择[嵌入模式](rendering.md)。所有 UI 操作应在创建视图的线程执行。

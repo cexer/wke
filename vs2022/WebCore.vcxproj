@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{834CCB51-0C8A-4B17-A310-51F94490E685}</ProjectGuid>
+    <RootNamespace>WebCore</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Utility</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="common.props" />
+  <ItemGroup>
+    <None Include="..\tools\win64\build.py;..\tools\win64\overlay.txt;..\tools\win64\README.md" />
+    <PortInput Include="..\Source\**\*;..\3rd_src\**\*;..\WebKitLibraries\win\include\**\*;..\wke\icuWin.cpp;..\tools\win64\build.py;..\tools\win64\overlay.txt" />
+  </ItemGroup>
+  <PropertyGroup>
+    <PortStamp>$(Port)\.wke-configured</PortStamp>
+    <PortStamp Condition="!Exists('$(Port)\out\WebCore.lib') or !Exists('$(Port)\out\JavaScriptCore.lib') or !Exists('$(Port)\out\WTF.lib')">$(Port)\.missing</PortStamp>
+  </PropertyGroup>
+  <Target Name="BuildWebKitLibraries" BeforeTargets="PrepareForBuild"
+          Inputs="@(PortInput)" Outputs="$(PortStamp)">
+    <Error Condition="!Exists('$(WKE_PORT_KIT)\msys\usr\bin\bash.exe') or !Exists('$(WKE_DEPS)\curl-src')"
+           Text="Set WKE_PORT_KIT and WKE_DEPS or use SDK|x64 to build the example only. See tools/win64/README.md." />
+    <Exec WorkingDirectory="$(Root)" Command="&quot;$(PythonExe)&quot; -B tools\win64\build.py --dependencies-only -j $(WkeJobs) --kit &quot;$(WKE_PORT_KIT)&quot; --deps &quot;$(WKE_DEPS)&quot;" />
+  </Target>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

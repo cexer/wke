@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{70CB2A0D-201F-46F5-B0F5-4586872F0AF7}</ProjectGuid>
+    <RootNamespace>wke</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="common.props" />
+  <PropertyGroup>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>BUILDING_wke;CAIRO_WIN32_STATIC_BUILD;CURL_STATICLIB;ENABLE_3D_CANVAS=0;ENABLE_3D_RENDERING=0;ENABLE_ACCELERATED_2D_CANVAS=0;ENABLE_BLOB=0;ENABLE_CHANNEL_MESSAGING=1;ENABLE_CLIENT_BASED_GEOLOCATION=1;ENABLE_CSS3_FLEXBOX=0;ENABLE_CSS_EXCLUSIONS=0;ENABLE_CSS_FILTERS=0;ENABLE_CSS_REGIONS=0;ENABLE_DATAGRID=0;ENABLE_DATALIST=1;ENABLE_DATA_TRANSFER_ITEMS=0;ENABLE_DETAILS=1;ENABLE_DEVICE_ORIENTATION=0;ENABLE_DIRECTORY_UPLOAD=0;ENABLE_FILE_SYSTEM=0;ENABLE_FILTERS=1;ENABLE_FULLSCREEN_API=0;ENABLE_GAMEPAD=0;ENABLE_GEOLOCATION=1;ENABLE_ICONDATABASE=1;ENABLE_INDEXED_DATABASE=0;ENABLE_INPUT_COLOR=0;ENABLE_INPUT_SPEECH=0;ENABLE_INPUT_TYPE_DATE=0;ENABLE_INPUT_TYPE_DATETIME=0;ENABLE_INPUT_TYPE_DATETIMELOCAL=0;ENABLE_INPUT_TYPE_MONTH=0;ENABLE_INPUT_TYPE_TIME=0;ENABLE_INPUT_TYPE_WEEK=0;ENABLE_JAVASCRIPT_DEBUGGER=1;ENABLE_LINK_PREFETCH=0;ENABLE_MATHML=1;ENABLE_MEDIA_SOURCE=0;ENABLE_MEDIA_STATISTICS=0;ENABLE_METER_TAG=1;ENABLE_MICRODATA=0;ENABLE_MUTATION_OBSERVERS=0;ENABLE_NOTIFICATIONS=0;ENABLE_PAGE_VISIBILITY_API=0;ENABLE_PROGRESS_TAG=0;ENABLE_QUOTA=0;ENABLE_REGISTER_PROTOCOL_HANDLER=0;ENABLE_SHARED_WORKERS=1;ENABLE_SQL_DATABASE=1;ENABLE_SVG=1;ENABLE_SVG_DOM_OBJC_BINDINGS=0;ENABLE_SVG_FONTS=1;ENABLE_VIDEO=0;ENABLE_WEB_SOCKETS=1;ENABLE_WEB_TIMING=0;ENABLE_WORKERS=1;ENABLE_XSLT=1;HAVE_STRUCT_TIMESPEC;JS_NO_EXPORT;LIBXML_HTML_ENABLED;LIBXML_OUTPUT_ENABLED;LIBXML_PUSH_ENABLED;LIBXML_STATIC;LIBXML_TREE_ENABLED;LIBXML_XPATH_ENABLED;LIBXSLT_STATIC;NDEBUG;NOLIBTOOL;PNG_STATIC;PTW32_STATIC_LIB;SQLITE_OMIT_LOAD_EXTENSION;UCONFIG_NO_COLLATION=1;UNICODE;U_STATIC_IMPLEMENTATION;WIN32;WINVER=0x502;WKE_USE_CURL8;WKE_WIN_CF_FREE=1;WTF_PLATFORM_WIN_CAIRO=1;ZLIB_STATIC;_CRT_SECURE_CPP_OVERLOAD_STANDARD_NAMES=1;_UNICODE;_WIN32_IE=0x603;_WIN32_WINNT=0x502;__STDC_CONSTANT_MACROS;__STDC_FORMAT_MACROS;__STDC_LIMIT_MACROS;__STD_C;wke_EXPORTS;UCHAR_TYPE=wchar_t;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(Port)\curl\include;$(Port)\src\WebKitLibraries\win\include\pthreads;$(Port)\src\3rd_src\icu\include;$(Port)\out\include;$(Port)\out\include\private;$(Port)\out\include\JavaScriptCore;$(Port)\out\include\private\JavaScriptCore;$(Port)\out\include\WebCore\ForwardingHeaders;$(Port)\out\obj\wke\DerivedSources;$(Port)\src\Source\WebCore\ForwardingHeaders;$(Port)\src\WebKitLibraries\win\include\WebCore\ForwardingHeaders;$(Port)\src\Source\WebCore\platform\win;$(Port)\src\WebKitLibraries\win\include\cairo;$(Port)\sqlite3;$(Port)\src\3rd_src\libpng;$(Port)\src\3rd_src\zlib;$(Port)\src\3rd_src\libxml2;$(Port)\src\3rd_src;$(Port)\src\3rd_src\libxslt;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ForcedIncludeFiles>cstdint;$(Port)\out\include\private\ICUVersion.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <Optimization>MaxSpeed</Optimization>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <StringPooling>true</StringPooling>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/bigobj /Zc:__cplusplus /wd4291 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <ImportLibrary>$(OutDir)wke.lib</ImportLibrary>
+      <AdditionalDependencies>$(Port)\out\WebCore.lib;$(Port)\out\JavaScriptCore.lib;$(Port)\out\WTF.lib;$(Port)\out\3rd_src\cairo\cairo_wke.lib;$(Port)\out\wke_sqlite3.lib;$(Port)\out\3rd_src\libpng\wke_libpng.lib;$(Port)\out\_deps\libjpeg-build\jpeg-static.lib;$(Port)\out\3rd_src\zlib\wke_zlib.lib;delayimp.lib;kernel32.lib;user32.lib;gdi32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;ws2_32.lib;usp10.lib;comctl32.lib;version.lib;shlwapi.lib;msimg32.lib;crypt32.lib;iphlpapi.lib;winmm.lib;rpcrt4.lib;$(Port)\out\3rd_src\libxml2\wke_libxml2.lib;$(Port)\out\3rd_src\libxslt\wke_libxslt.lib;$(Port)\out\_deps\curl-build\lib\libcurl.lib;secur32.lib;schannel.lib;ncrypt.lib;bcrypt.lib;$(Port)\out\wke_pthread.lib;wininet.lib;winspool.lib;comdlg32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ProjectReference Include="WebCore.vcxproj">
+      <Project>{834CCB51-0C8A-4B17-A310-51F94490E685}</Project><LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+    <ResourceCompile Include="..\wke\wke.rc" />
+    <None Include="..\wke\icuWin.cpp" />
+    <ClCompile Include="..\wke\jsBind.cpp" />
+    <ClCompile Include="..\wke\wke.cpp" />
+    <ClCompile Include="..\wke\wkeChromeClient.cpp" />
+    <ClCompile Include="..\wke\wkeContextMenuClient.cpp" />
+    <ClCompile Include="..\wke\wkeDebug.cpp" />
+    <ClCompile Include="..\wke\wkeDragClient.cpp" />
+    <ClCompile Include="..\wke\wkeEditorClient.cpp" />
+    <ClCompile Include="..\wke\wkeFrameLoaderClient.cpp" />
+    <ClCompile Include="..\wke\wkeInspectorClient.cpp" />
+    <ClCompile Include="..\wke\wkePlatformStrategies.cpp" />
+    <ClCompile Include="..\wke\wkePopupMenu.cpp" />
+    <ClCompile Include="..\wke\wkeString.cpp" />
+    <ClCompile Include="..\wke\wkeWebView.cpp" />
+    <ClCompile Include="..\wke\wkeWebWindow.cpp" />
+    <ClCompile Include="$(Port)\src\wke\icuWin.cpp" />
+    <ClCompile Include="$(Port)\src\wke\wkeCurlCompat.cpp" />
+    <ClInclude Include="..\wke\icuWin.h" />
+    <ClInclude Include="..\wke\resource.h" />
+    <ClInclude Include="..\wke\wke.h" />
+    <ClInclude Include="..\wke\wkeChromeClient.h" />
+    <ClInclude Include="..\wke\wkeContextMenuClient.h" />
+    <ClInclude Include="..\wke\wkeDebug.h" />
+    <ClInclude Include="..\wke\wkeDragClient.h" />
+    <ClInclude Include="..\wke\wkeEditorClient.h" />
+    <ClInclude Include="..\wke\wkeFrameLoaderClient.h" />
+    <ClInclude Include="..\wke\wkeInspectorClient.h" />
+    <ClInclude Include="..\wke\wkePlatformStrategies.h" />
+    <ClInclude Include="..\wke\wkePopupMenu.h" />
+    <ClInclude Include="..\wke\wkeString.h" />
+    <ClInclude Include="..\wke\wkeWebView.h" />
+    <ClInclude Include="..\wke\wkeWebWindow.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

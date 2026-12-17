@@ -1,0 +1,28 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "hello", "hello.vcxproj", "{5EDAC582-315F-45B5-AFA2-D3637A1D009A}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "wke", "wke.vcxproj", "{70CB2A0D-201F-46F5-B0F5-4586872F0AF7}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "WebCore", "WebCore.vcxproj", "{834CCB51-0C8A-4B17-A310-51F94490E685}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Release|x64 = Release|x64
+		SDK|x64 = SDK|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5EDAC582-315F-45B5-AFA2-D3637A1D009A}.Release|x64.ActiveCfg = Release|x64
+		{5EDAC582-315F-45B5-AFA2-D3637A1D009A}.Release|x64.Build.0 = Release|x64
+		{5EDAC582-315F-45B5-AFA2-D3637A1D009A}.SDK|x64.ActiveCfg = SDK|x64
+		{5EDAC582-315F-45B5-AFA2-D3637A1D009A}.SDK|x64.Build.0 = SDK|x64
+		{70CB2A0D-201F-46F5-B0F5-4586872F0AF7}.Release|x64.ActiveCfg = Release|x64
+		{70CB2A0D-201F-46F5-B0F5-4586872F0AF7}.Release|x64.Build.0 = Release|x64
+		{70CB2A0D-201F-46F5-B0F5-4586872F0AF7}.SDK|x64.ActiveCfg = Release|x64
+		{834CCB51-0C8A-4B17-A310-51F94490E685}.Release|x64.ActiveCfg = Release|x64
+		{834CCB51-0C8A-4B17-A310-51F94490E685}.Release|x64.Build.0 = Release|x64
+		{834CCB51-0C8A-4B17-A310-51F94490E685}.SDK|x64.ActiveCfg = Release|x64
+	EndGlobalSection
+EndGlobal

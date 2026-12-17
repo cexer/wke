@@ -13,3 +13,6 @@
 /demo/bin/wkeBrowserConsole.txt
 /.vs/
 __pycache__/
+
+/vs2022/Local.props
+/vs2022/.vs/

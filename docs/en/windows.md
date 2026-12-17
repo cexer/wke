@@ -1,6 +1,6 @@
 # Windows and the message loop
 
-A WKE window combines an HWND and a web view. An embedded view only supplies the browser surface. Pick the owner before writing your loop.
+A WKE window combines an HWND and a web view. An embedded view only supplies the drawing surface. Pick the owner before writing your loop.
 
 ## A standalone window
 
@@ -39,4 +39,4 @@ Use `wkeOnLoadingFinish` for success, failure or cancellation. A ready DOM does 
 
 ## Driving the loop
 
-`wkeRunMessageLoop` services messages and scheduled repaint work. Pass a flag that remains alive throughout the call. The Win64 loop processes bounded batches before checking the next repaint. If your program already dispatches Windows messages, use the [embedding path](rendering.md). Keep all UI work on the owning thread.
+`wkeRunMessageLoop` services messages and scheduled repaint work. Use `wkeRunMessageLoop(NULL)` and post `WM_QUIT` when the last window closes. A clean idle view can sleep until a message arrives. Passing a live exit flag instead requests a check every 16 ms while idle. The Win64 loop processes bounded batches before checking the next repaint. If your program already dispatches Windows messages, use the [embedding path](rendering.md). Keep all UI work on the owning thread.

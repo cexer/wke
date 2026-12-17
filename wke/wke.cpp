@@ -32,7 +32,9 @@ extern "C" IMAGE_DOS_HEADER __ImageBase;
 void wkeInitialize()
 {
     //double-precision float
+#ifndef _WIN64
     _controlfp(_PC_53, _MCW_PC);
+#endif
 
     CoInitialize(NULL);
 
@@ -628,13 +630,21 @@ PassRefPtr<WebCore::SharedBuffer> loadResourceIntoBuffer(const char* name)
     return 0;
 }
 
+#if defined(WKE_WIN_CF_FREE)
+#pragma comment(lib, "imm32.lib")
+#else
 extern void __CFInitialize(void);
+#endif
 
 void init_libs()
 {
+#if !defined(WKE_WIN_CF_FREE)
     _putenv("WEBKIT_IGNORE_SSL_ERRORS=1");
+#endif
     pthread_win32_process_attach_np ();
+#if !defined(WKE_WIN_CF_FREE)
     __CFInitialize();
+#endif
 }
 
 typedef void (__cdecl* _PVFV) ();
@@ -666,7 +676,9 @@ STDAPI_(BOOL) DllMain( HMODULE hModule, DWORD  ul_reason_for_call, LPVOID /*lpRe
             break;
     }
 
+#if !defined(WKE_WIN_CF_FREE)
     CoreFoundationDllMain(hModule, ul_reason_for_call, 0);
+#endif
     return ret;
 }
 
@@ -822,30 +834,74 @@ bool wkeRepaintAllNeeded()
     return atLeastOneRepainted;
 }
 
+namespace {
+// Timer resolution varies with the OS and power policy. Use the performance
+// counter for the dispatch budget instead of assuming a 1 ms system tick.
+class MessageBatch {
+public:
+    MessageBatch() : m_count(0) {
+        LARGE_INTEGER frequency;
+        QueryPerformanceFrequency(&frequency);
+        m_budget = frequency.QuadPart / 250; // four milliseconds
+    }
+
+    void begin() {
+        m_count = 0;
+        QueryPerformanceCounter(&m_start);
+    }
+
+    bool exhausted() {
+        if (++m_count >= 64) return true;
+        LARGE_INTEGER now;
+        QueryPerformanceCounter(&now);
+        return now.QuadPart - m_start.QuadPart >= m_budget;
+    }
+
+private:
+    unsigned m_count;
+    LARGE_INTEGER m_start;
+    LONGLONG m_budget;
+};
+
+// Only a dirty, throttled view needs a timed wake. A caller-provided flag
+// cannot signal a wait, so keep its legacy 16 ms polling bound. With NULL
+// callers can wake a completely idle thread using WM_QUIT.
+DWORD nextMessageWait(const bool* quit)
+{
+    DWORD delay = quit ? 16 : INFINITE;
+    const DWORD now = timeGetTime();
+    for (size_t i = 0; i < s_webViews.size(); ++i) {
+        const DWORD frame = s_webViews[i]->repaintDelay(now);
+        if (frame < delay) delay = frame;
+        if (!delay) break;
+    }
+    return delay;
+}
+}
+
 int wkeRunMessageLoop(const bool *quit)
 {
     MSG msg = { 0 };
-    while (!quit || !*quit)
-    {
-        // Bound bursts so continuous input cannot starve rendering.
-        const DWORD start = timeGetTime();
-        for (unsigned n = 0; n < 64 && PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE); ++n)
-        {
+    MessageBatch batch;
+    while (!quit || !*quit) {
+        batch.begin();
+        bool yieldToPaint = false;
+        while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
             if (msg.message == WM_QUIT) return (int)msg.wParam;
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
             if (quit && *quit) return 0;
-            if (timeGetTime() - start >= 4) break;
+            if (batch.exhausted()) {
+                yieldToPaint = true;
+                break;
+            }
         }
         wkeRepaintAllNeeded();
-        if (quit && *quit) break;
-        // A bare quit flag has no wait handle, so bound its idle polling delay.
-        DWORD wait = quit ? 16 : INFINITE;
-        const DWORD now = timeGetTime();
-        for (size_t i = 0; i < s_webViews.size(); ++i) {
-            DWORD delay = s_webViews[i]->repaintDelay(now);
-            if (delay < wait) wait = delay;
-        }
+        if (quit && *quit) return 0;
+        // After a bounded burst, try the next batch without a kernel wait.
+        // If the queue is now empty the next iteration will block.
+        if (yieldToPaint) continue;
+        const DWORD wait = nextMessageWait(quit);
         if (wait && MsgWaitForMultipleObjectsEx(0, NULL, wait, QS_ALLINPUT, MWMO_INPUTAVAILABLE) == WAIT_FAILED)
             return -1;
     }

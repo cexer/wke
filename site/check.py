@@ -30,8 +30,8 @@ assert example in (root/"README.zh_CN.md").read_text("utf8")
 assert example.strip() in html.unescape((out/"index.html").read_text("utf8"))
 print("12 pages and source links checked")
 if sys.platform=="win32":
-    sdk=root/"demo/libwke/x64"
-    dump=subprocess.check_output(["dumpbin","/nologo","/exports",sdk/"wke.dll"])
+    sdk=root/"include"
+    dump=subprocess.check_output(["dumpbin","/nologo","/exports",root/"bin/wke.dll"])
     exports=set(m.decode() for m in re.findall(rb'^\s+\d+\s+[0-9A-F]+\s+[0-9A-F]{8}\s+(\w+)',dump,re.M))
     for page in [out/"api.html",out/"zh/api.html"]:
         entries=set(re.findall(r'<article id="(wke\w+)"',page.read_text("utf8")))
@@ -40,6 +40,6 @@ if sys.platform=="win32":
     temp=root/"build/readme-check"
     temp.mkdir(exist_ok=True)
     (temp/"example.c").write_text(example,"utf8")
-    subprocess.run(["cl","/nologo","/utf-8","/TC","/std:c17","/I"+str(sdk),"example.c","/link",sdk/"wke.lib"],cwd=temp,check=True)
+    subprocess.run(["cl","/nologo","/utf-8","/TC","/std:c17","/I"+str(sdk),"example.c","/link",root/"lib/wke.lib","user32.lib"],cwd=temp,check=True)
     subprocess.run([root/"build/hello/hello.exe","--test"],cwd=temp,check=True,timeout=8)
     print("C example linked. Counter test passed.")

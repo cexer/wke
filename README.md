@@ -1,37 +1,46 @@
 # WKE
 
-[简体中文](README.zh_CN.md) · [Documentation](https://cexer.github.io/wke/) · [C API reference](https://cexer.github.io/wke/api.html) · [Win64 SDK](demo/libwke/x64/)
+[简体中文](README.zh_CN.md) · [Documentation](https://cexer.github.io/wke/) · [C API reference](https://cexer.github.io/wke/api.html) · [Win64 SDK](include/wke.h)
 
-Embed WebKit in a Windows desktop program through a C API. WKE can create a native window or draw into a memory DC that your existing Win32 window displays. JavaScript runs in the host process, so a page can call a C function and use its return value immediately.
+Build Windows desktop UIs with HTML, CSS, JavaScript and a native C API. The default target is x64. WKE can create a native window or draw into a memory DC that your existing Win32 window displays. JavaScript runs in the host process, so a page can call a C function and use its return value immediately.
 
 [![WKE Win64 counter showing the result of a JavaScript call to C](https://cexer.github.io/wke/counter.png)](examples/hello/main.c)
 
-The current x64 build is **1.2.1.4**, based on WebKit 98096. Use it for trusted local interfaces, tools and panels. It shares the process and privileges of its host. Keep untrusted web content away from native bindings. Target ES5 and test CSS on this engine before depending on modern browser features.
+The current x64 build is **1.2.1.5**, based on WebKit 98096. Use it for trusted local interfaces, tools and panels. It shares the process and privileges of its host. Keep untrusted web content away from native bindings. Target ES5 and test CSS on this engine before depending on new layout features.
 
 ## Run the example
 
-Open an **x64 Native Tools Command Prompt for VS 2022** at the repository root. The [counter](examples/hello/main.c) uses the checked-in x64 SDK and has no network dependency.
+Install the VS 2022 Desktop development with C++ workload and a Windows SDK. Build the [counter](examples/hello/main.c) at the repository root with the bundled 64-bit SDK.
 
 ```bat
-examples\hello\build.cmd
-build\hello\hello.exe
+build.bat sdk
+build\vs2022\SDK\hello.exe
 ```
 
-Click **+1**. JavaScript invokes a native callback and displays the integer it returns. For a self-test, run `build\hello\hello.exe --test`. It clicks the page button, closes the window and returns zero on success.
+Click **+1**. JavaScript invokes a native callback and displays the integer it returns. For a self-test, run `build\vs2022\SDK\hello.exe --test`. It clicks the page button, closes the window and returns zero on success.
+
+## Build the x64 engine
+
+Install Visual Studio 2022 with Desktop development with C++ and a Windows SDK. Preserve source line endings with `git -c core.autocrlf=false clone https://github.com/cexer/wke.git`.
+
+1. Install Python 3.10+, CMake and Ninja. Follow the [offline build guide](tools/win64/README.md) to set `WKE_PORT_KIT` and `WKE_DEPS` to local source directories. Skip this step for the SDK example above.
+2. Run `build.bat` at the repository root. Alternatively, open [wke.sln](vs2022/wke.sln) with `vs2022.bat` and build **Release | x64**. The solution builds WebCore and its dependencies, then WKE and the example.
+3. Find the DLL, import library and example under `build\vs2022\Release\`. Run `build\vs2022\Release\hello.exe --test` to check the JavaScript callback and shutdown.
+
+VS 2008 and the other legacy solutions target **32-bit Win32** only. For maintenance, run `vs2008.bat`, build WebCore first, then wke. The old binaries remain in `demo/bin` and `demo/libwke`.
 
 ## Add WKE to your application
 
-1. Add [demo/libwke/x64](demo/libwke/x64/) to the include and library paths. Include `wke.h` and link `wke.lib`.
+1. Include [include/wke.h](include/wke.h) and link [lib/wke.lib](lib/wke.lib).
 2. Copy `wke.dll` beside the EXE. The target machine needs a compatible x64 Microsoft Visual C++ runtime. Keep the header, import library and DLL from the same build.
 3. Initialize on the UI thread. Create a window, load the document and pump messages. Finalize after all views have been destroyed.
 
 ```c
+#include <windows.h>
 #include "wke.h"
 
-static bool done;
-
 static void WKE_CALL closed(wkeWebView* view, void* context) {
-    done = true;
+    PostQuitMessage(0);
 }
 
 int main(void) {
@@ -45,13 +54,13 @@ int main(void) {
     wkeOnWindowDestroy(view, closed, NULL);
     wkeLoadHTML(view, "<!doctype html><h1>Hello, WKE</h1>");
     wkeShowWindow(view, true);
-    int result = wkeRunMessageLoop(&done);
+    int result = wkeRunMessageLoop(NULL);
     wkeFinalize();
     return result;
 }
 ```
 
-In this example closing the popup destroys its view. The callback sets the loop's exit flag. Do not destroy the same pointer again.
+In this example closing the popup destroys its view. The callback posts `WM_QUIT` on the UI thread. Do not destroy the same pointer again.
 
 ## Choose how to host the page
 
@@ -69,6 +78,8 @@ An embedded view signals its first pending change with `wkeOnRepaintRequested`. 
 
 | Path | Purpose |
 | --- | --- |
+| [bin/](bin/) · [include/](include/) · [lib/](lib/) | Default x64 runtime, header and import library |
+| [vs2022/](vs2022/) | 64-bit solution and projects |
 | [wke/](wke/) | C entry points, views, native windows and JavaScript bindings |
 | [Source/](Source/) | WebCore and JavaScriptCore |
 | [tools/win64/](tools/win64/) | Offline x64 build recipe and required external inputs |
@@ -76,7 +87,7 @@ An embedded view signals its first pending change with `wkeOnRepaintRequested`. 
 | [3rd_src/](3rd_src/) and [WebKitLibraries/](WebKitLibraries/) | Third-party code and older build dependencies |
 | [Document/](Document/) and [ChangeLog.md](ChangeLog.md) | Historical material, including the [archived README](Document/README-legacy.md) |
 
-The legacy VS 2005–2013 projects, `demo/bin` and the files directly inside `demo/libwke` belong to the old Win32 workflow. For x64 use the **x64 subdirectory**. [Building the engine](tools/win64/README.md) requires additional local sources. They are unnecessary for the example.
+
 
 ## Credits and licensing
 

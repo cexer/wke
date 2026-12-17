@@ -10,6 +10,7 @@ static int count;
 static void WKE_CALL closed(wkeWebView* view, void* context)
 {
     finished = true;
+    PostQuitMessage(0);
 }
 
 static wkeJSValue JS_CALL increment(wkeJSState* state)
@@ -53,7 +54,7 @@ int main(int argc, char** argv)
     wkeLoadHTML(view, page);
     wkeMoveToCenter(view);
     wkeShowWindow(view, true);
-    int result = wkeRunMessageLoop(&finished);
+    int result = wkeRunMessageLoop(NULL);
     wkeFinalize();
     return test && (count != 1 || !finished) ? 2 : result;
 }

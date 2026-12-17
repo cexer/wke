@@ -1,6 +1,6 @@
 # WKE handbook
 
-The editable guides live in [docs/en](../docs/en/) and [docs/zh_CN](../docs/zh_CN/). The first example comes from the repository READMEs. Both API indexes come from [the x64 header](../demo/libwke/x64/wke.h). Update the groups in build.py if you add a new family of functions.
+The editable guides live in [docs/en](../docs/en/) and [docs/zh_CN](../docs/zh_CN/). The first example comes from the repository READMEs. Both API indexes come from [the x64 header](../include/wke.h). Update the groups in build.py if you add a new family of functions.
 
 From the repository root, use an x64 Native Tools Command Prompt for VS 2022 and Python 3.10+. The optional capture step needs pywin32, Pillow and a 96 DPI Windows desktop. It opens the sample, clicks its button and captures only that application's client area.
 

@@ -21,21 +21,21 @@ def patch(file, *pairs):
 
 
 def prepare(src, kit):
-    if src.exists():
-        raise FileExistsError(f"Use a fresh --build directory: {src}")
     rev = subprocess.check_output(["git", "-C", kit, "rev-parse", "HEAD"], text=True).strip()
     if rev != KIT_REV:
         raise ValueError(f"Expected WebKit porting kit {KIT_REV}, got {rev}")
     # Use only sources. The legacy 32-bit import libraries are not link inputs.
     ignore = shutil.ignore_patterns(".git", "*.pdb", "*.obj", "*.dll", "*.lib", "*.ilk", "__pycache__")
     for name in ["wke", "Source", "3rd_src", "WebKitLibraries"]:
-        shutil.copytree(ROOT/name, src/name, ignore=ignore)
+        shutil.copytree(ROOT/name, src/name, dirs_exist_ok=True, ignore=ignore)
     for name in ["cmake", "3rd_src/icu", "Source/JavaScriptCore/codegen", "Source/WebCore/codegen"]:
         shutil.copytree(kit/name, src/name, dirs_exist_ok=True, ignore=ignore)
     overlay = (HERE/"overlay.txt").read_text().splitlines()
     for name in overlay + ["CMakeLists.txt", "tools/cc-shim.sh.in", "wke/wkeCurlCompat.cpp"]:
         (src/name).parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(kit/name, src/name)
+    # Match v143 /MD in all third-party targets, including libjpeg.
+    patch(src/"cmake/FromSourceDeps.cmake", (b"set(WITH_CRT_DLL OFF", b"set(WITH_CRT_DLL ON"))
     # Perl breaks a compiler path at spaces. Use the codegen shim even when
     # CMake already put an absolute compiler filename in CC.
     cmake = src/"CMakeLists.txt"
@@ -50,12 +50,6 @@ def prepare(src, kit):
     patch(src/"Source/WebCore/platform/ColorData.gperf")
 
     # Keep the native WKE public interface, bindings, views and frame clients.
-    patch(src/"wke/wke.cpp",
-          (b'extern void __CFInitialize(void);', b'#pragma comment(lib, "imm32.lib")'),
-          (b'    __CFInitialize();', b''),
-          (b'    CoreFoundationDllMain(hModule, ul_reason_for_call, 0);', b''),
-          (b'    _putenv("WEBKIT_IGNORE_SSL_ERRORS=1");', b''),
-          (b'    _controlfp(_PC_53, _MCW_PC);', b'    // x64 uses SSE2, not x87.'))
     # SmartReplaceICU requires the Unicode set operations absent in the old stub.
     icu = src/"wke/icuWin.cpp"
     orig = icu.read_bytes().replace(b"\r\n", b"\n")
@@ -90,11 +84,22 @@ bool KURL::setProtocol("""))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--kit", type=Path, required=True, help="WebKit porting kit checkout with msys/usr/bin")
-    parser.add_argument("--deps", type=Path, required=True, help="Offline _deps with curl-src, libjpeg-src, sqlite3-src")
+    parser.add_argument("--kit", type=Path, default=os.getenv("WKE_PORT_KIT"), help="WebKit porting kit checkout with msys/usr/bin")
+    parser.add_argument("--deps", type=Path, default=os.getenv("WKE_DEPS"), help="Offline _deps with curl-src, libjpeg-src, sqlite3-src")
     parser.add_argument("--build",type=Path,default=ROOT/"build/x64")
-    parser.add_argument("-j", type=int, default=16)
+    parser.add_argument("-j", dest="jobs", type=int, default=16)
+    parser.add_argument("--dependencies-only", action="store_true",
+                        help="Build the static libraries for the VS 2022 DLL project")
     args = parser.parse_args()
+    if not args.kit or not args.deps:
+        parser.error("Set WKE_PORT_KIT and WKE_DEPS or use --kit and --deps. See tools/win64/README.md.")
+    if not (args.kit/"msys/usr/bin/bash.exe").is_file():
+        parser.error("Missing msys/usr/bin/bash.exe under the port kit")
+    for name in ("libjpeg-src","curl-src","sqlite3-src"):
+        if not (args.deps/name).is_dir():
+            parser.error(f"Missing {name} under WKE_DEPS")
+    if args.jobs < 1:
+        parser.error("Choose a positive job count")
     kit = args.kit.resolve()
     build = args.build.resolve()
     build.mkdir(parents=True, exist_ok=True)
@@ -107,12 +112,19 @@ def main():
         ninja = str(Path(vs)/"Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe")
     if not Path(ninja).is_file():
         raise FileNotFoundError(ninja)
+    stamp = build/".wke-configured"
+    if build == ROOT or ROOT.is_relative_to(build) or any(build.is_relative_to(ROOT/n) for n in ("Source","wke","3rd_src","WebKitLibraries")):
+        raise ValueError("Choose a dedicated build directory outside the input directories")
+    if src.exists() and not (build/".wke-build").is_file():
+        raise FileExistsError(f"Use a fresh --build directory: {src}")
+    (build/".wke-build").touch()
+    stamp.unlink(missing_ok=True)
     prepare(src,kit)
     cmd = ["cmake","-S",src,"-B",out,"-G","Ninja",f"-DCMAKE_MAKE_PROGRAM={Path(ninja).as_posix()}",
            "-DCMAKE_BUILD_TYPE=Release","-DWKE_MSVC_TARGET_ARCH=x64","-DWKE_WIN_FROM_SOURCE=ON",
            "-DFETCHCONTENT_FULLY_DISCONNECTED=ON",f"-DWKE_UNIX_BIN={unix}",f"-DWKE_CODEGEN_SHELL={unix}/bash.exe"]
     for name in ["libjpeg","curl","sqlite3"]:
-        shutil.copytree(args.deps/(name+"-src"),build/name,ignore=shutil.ignore_patterns(".git"))
+        shutil.copytree(args.deps/(name+"-src"),build/name,dirs_exist_ok=True,ignore=shutil.ignore_patterns(".git"))
         cmd.append(f"-DFETCHCONTENT_SOURCE_DIR_{name.upper()}={(build/name).as_posix()}")
     def run(command,log):
         print("Running",command[0],"log:",log,flush=True)
@@ -124,10 +136,16 @@ def main():
         raise RuntimeError("Empty ColorData.cpp. Check gperf in configure.log")
     for header in generated.glob("*.h"):
         dest=out/"include/WebCore"/header.name
-        if not dest.exists():
+        if not dest.exists() or dest.read_bytes() != header.read_bytes():
             shutil.copyfile(header,dest)
-    run([ninja,"-C",out,"-j",str(args.j),"-k","20","wke"],build/"compile.log")
-    print(out/"wke.dll")
+    targets = ["wke"]
+    if args.dependencies_only:
+        targets = ["WebCore", "JavaScriptCore", "WTF", "cairo_wke", "wke_sqlite3",
+                   "wke_libpng", "jpeg-static", "wke_zlib", "wke_libxml2",
+                   "wke_libxslt", "libcurl_static", "wke_pthread"]
+    run([ninja, "-C", out, "-j", str(args.jobs), "-k", "20", *targets], build/"compile.log")
+    stamp.touch()
+    print(out if args.dependencies_only else out/"wke.dll")
 
 
 if __name__=="__main__":

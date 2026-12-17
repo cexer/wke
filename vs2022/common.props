@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Root>$(MSBuildThisFileDirectory)..\</Root>
+    <Port>$(Root)build\x64</Port>
+    <OutDir>$(Root)build\vs2022\$(Configuration)\</OutDir>
+    <IntDir>$(Root)build\vs2022\obj\$(Configuration)\$(ProjectName)\</IntDir>
+    <PythonExe Condition="'$(PythonExe)' == ''">python</PythonExe>
+    <WkeJobs Condition="'$(WkeJobs)' == ''">12</WkeJobs>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)Local.props" Condition="Exists('$(MSBuildThisFileDirectory)Local.props')" />
+</Project>

@@ -10,7 +10,7 @@ out = root / "build/handbook"
 out.mkdir(exist_ok=True, parents=True)
 repo = "https://github.com/cexer/wke"
 code_url = repo + "/blob/master/"
-header = "demo/libwke/x64/wke.h"
+header = "include/wke.h"
 for file in ["site.js", "style.css"]:
     shutil.copyfile(site/file, out/file)
 (out/".nojekyll").touch()
@@ -99,13 +99,13 @@ def start():
     readme=(root/tr("README.md","README.zh_CN.md")).read_text("utf8")
     snippet=readme.split("```c\n",1)[1].split("```",1)[0]
     text='<p class="lead">'+tr('Use HTML and JavaScript inside a native Windows application. Start with a popup, then move the same page into your existing Win32 window.', '用 HTML 和 JavaScript 构建 Windows 桌面界面。从独立弹窗开始，再把同一份页面嵌入现有 Win32 窗口。')+'</p>'
-    text+=f'<div class="actions"><a href="{repo}/tree/master/demo/libwke/x64">'+tr('Win64 SDK','Win64 开发包')+' ↗</a><a href="api.html">'+tr('Browse 172 functions','浏览 172 个函数')+' →</a></div>'
+    text+=f'<div class="actions"><a href="{repo}#add-wke-to-your-application">'+tr('Win64 SDK','Win64 开发包')+' ↗</a><a href="api.html">'+tr('Browse 172 functions','浏览 172 个函数')+' →</a></div>'
     text+='<div class="win"><img width="484" height="241" alt="'+tr('Counter after one click','点击一次后的计数器')+'" src="'+prefix+'counter.png"></div>'
     text+='<p>'+tr('The +1 button calls a function in C. The value on the right is the integer returned to JavaScript.', '点击 +1 会调用 C 函数，右侧的数字是原生函数返回给 JavaScript 的值。')+'</p>'
     text+='<h2>'+tr('1. Build the counter','1. 编译计数器')+'</h2><p>'+tr('Clone the repository. In an x64 Native Tools Command Prompt for VS 2022, change to the repository root and run these commands.', '克隆仓库，在 VS 2022 的 x64 本机工具命令提示符中切换到根目录，运行以下命令。')+'</p>'
-    text+=code('git clone https://github.com/cexer/wke.git\ncd wke\nexamples\\hello\\build.cmd\nbuild\\hello\\hello.exe','bat')
+    text+=code('git -c core.autocrlf=false clone https://github.com/cexer/wke.git\ncd wke\nbuild.bat sdk\nbuild\\vs2022\\SDK\\hello.exe','bat')
     text+='<p><a href="'+code_url+'examples/hello/main.c">'+tr('Full C source','完整 C 源码')+' ↗</a></p>'
-    text+='<h2>'+tr('2. Link your application','2. 接入应用')+'</h2>'+markdown(tr('Add `demo/libwke/x64` to both include and library paths. Link `wke.lib` and copy `wke.dll` next to the executable. A compatible Microsoft Visual C++ x64 runtime is required.','将 `demo/libwke/x64` 加入头文件及库搜索路径。链接 `wke.lib`，把 `wke.dll` 放到可执行文件旁。运行环境需要兼容的微软 x64 Visual C++ 运行库。'))
+    text+='<h2>'+tr('2. Link your application','2. 接入应用')+'</h2>'+markdown(tr('Use `include/` for headers and `lib/` for libraries. Link `wke.lib` and copy `wke.dll` next to the executable. A compatible Microsoft Visual C++ x64 runtime is required.','头文件目录用 `include/`，库目录用 `lib/`。链接 `wke.lib`，把 `wke.dll` 放到可执行文件旁。运行环境需要兼容的微软 x64 Visual C++ 运行库。'))
     text+='<h2>'+tr('3. Open a window','3. 创建窗口')+'</h2>'+code(snippet,'c')
     text+=markdown(tr('Closing the popup destroys its view. The destroy callback signals the loop to return. Never release the same pointer twice.','关闭弹窗后视图随之销毁，销毁回调通知循环退出。不要重复释放指针。'))
     text+='<h2>'+tr('Compatibility','兼容性')+'</h2>'+markdown(tr('This is a single-process WebKit 98096 port. Use ES5, check CSS in the target DLL and load only trusted content. Do not expose native bindings to arbitrary web pages.','当前版本是单进程 WebKit 98096 移植版。脚本使用 ES5，CSS 请在目标 DLL 上实测。只加载可信内容，不向任意网页开放原生接口。'))
@@ -121,7 +121,7 @@ for zh in (0,1):
         label=row[zh+1]
         doc=root/'docs'/tr('en','zh_CN')/(key+'.md')
         if key=='index':
-            title=tr('Embed WebKit in Windows','把 WebKit 嵌入 Windows')
+            title=tr('Build Windows desktop UIs','构建 Windows 桌面 UI')
             body=start()
         elif key=='api':
             title=label
@@ -149,7 +149,7 @@ for zh in (0,1):
 <link rel="stylesheet" href="{prefix}style.css"><script defer src="{prefix}site.js"></script></head>
 <body><header>
 <button id="menu" aria-label="{tr('Menu','目录')}" aria-expanded="false" aria-controls="side">☰</button>
-<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.4</span></a>
+<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.5</span></a>
 <a hreflang="{tr('zh-CN','en')}" href="{tr('zh/','../')}{key}.html">{tr('简体中文','English')}</a>
 <a href="{repo}">GitHub ↗</a></header>
 <div class="layout"><aside id="side"><nav>{nav}</nav></aside>

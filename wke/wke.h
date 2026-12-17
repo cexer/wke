@@ -234,6 +234,7 @@ WKE_API void        WKE_CALL wkeSetRepaintInterval(wkeWebView* webView, int ms);
 WKE_API int         WKE_CALL wkeGetRepaintInterval(wkeWebView* webView);
 WKE_API bool        WKE_CALL wkeRepaintIfNeededAfterInterval(wkeWebView* webView);
 WKE_API bool        WKE_CALL wkeRepaintAllNeeded();
+// NULL waits for WM_QUIT without idle polling. A non-NULL flag must stay alive until return.
 WKE_API int         WKE_CALL wkeRunMessageLoop(const bool *quit);
 
 WKE_API bool        WKE_CALL wkeCanGoBack(wkeWebView* webView);
