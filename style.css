@@ -51,3 +51,5 @@ article .src{font-size:12px;float:right;color:#53717b;font-weight:400}
  aside.open{display:block}main{padding:30px 0}#menu{display:block;font-size:21px;padding:0}
  h2{font-size:23px}article{padding:12px}pre,code{font-size:13px}footer a{padding:7px 10px}
 }
+.project-shot{display:block;margin:16px 0 36px}
+.project-shot img{display:block;max-width:100%;height:auto;box-shadow:0 4px 14px #102a3820}

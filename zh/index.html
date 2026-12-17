@@ -33,7 +33,7 @@ int main(void) {
     int result = wkeRunMessageLoop(NULL);
     wkeFinalize();
     return result;
-}</pre></div><p>关闭弹窗后视图随之销毁，销毁回调通知循环退出。不要重复释放指针。</p><h2>兼容性</h2><p>当前版本是单进程 WebKit 98096 移植版。脚本使用 ES5，CSS 请在目标 DLL 上实测。只加载可信内容，不向任意网页开放原生接口。</p>
+}</pre></div><p>关闭弹窗后视图随之销毁，销毁回调通知循环退出。不要重复释放指针。</p><h2 id="projects">使用 WKE 的项目</h2><h3><a href="https://github.com/cexer/zionjs">ZionJS ↗</a></h3><p>ZionJS 用 LuaJIT 将 XML 模板编译成 HTML，由 WKE 在宿主进程内绘制控件。这里展示的是 Win98 主题。 <a href="https://github.com/cexer/zionjs/blob/master/bin/tests/gallary.xml">gallary.xml</a></p><a class="project-shot" href="zionjs.png"><img loading="lazy" src="zionjs.png" alt="ZionJS 组件示例" width="760" height="470"></a><h3><a href="https://github.com/cexer/ztrayit">ZTrayIt ↗</a></h3><p>ZTrayIt 用 ZionJS 和 WKE 构建设置窗口，原生消息循环负责托盘图标和窗口管理。 <a href="https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml">app.xml</a></p><a class="project-shot" href="ztrayit.png"><img loading="lazy" src="ztrayit.png" alt="ZTrayIt 全局设置" width="880" height="660"></a><h2>兼容性</h2><p>当前版本是单进程 WebKit 98096 移植版。脚本使用 ES5，CSS 请在目标 DLL 上实测。只加载可信内容，不向任意网页开放原生接口。</p>
 <footer><span></span><a href="windows.html">窗口与生命周期 →</a></footer>
 <p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">许可说明</a> · <a href="https://github.com/cexer/wke/blob/master/include/wke.h">wke.h</a></p>
 </main></div></body></html>
