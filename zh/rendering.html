@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>将网页嵌入 Win32 · WKE</title>
+<link rel="stylesheet" href="../style.css"><script defer src="../site.js"></script></head>
+<body><header>
+<button id="menu" aria-label="目录" aria-expanded="false" aria-controls="side">☰</button>
+<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.4</span></a>
+<a hreflang="en" href="../rendering.html">English</a>
+<a href="https://github.com/cexer/wke">GitHub ↗</a></header>
+<div class="layout"><aside id="side"><nav><b>使用指南</b><a href="index.html">快速开始</a><a href="windows.html">窗口与生命周期</a><a aria-current="page" href="rendering.html">绘制与输入</a><a href="javascript.html">JavaScript 通信</a><a href="build.html">构建与分发</a><a href="api.html">C 接口索引</a><b>示例项目</b><a href="https://github.com/cexer/wke/tree/master/examples/hello">Counter ↗</a><a href="https://github.com/cexer/zionjs">ZionJS ↗</a><a href="https://github.com/cexer/ztrayit">ZTrayIt ↗</a></nav></aside>
+<main><div class="eyebrow">WIN64 &nbsp; / &nbsp; 绘制与输入</div><h1>将网页嵌入 Win32</h1><p>应用保留自己的 HWND、窗口过程和退出策略，WKE 负责内存位图。ZionJS 和 ZTrayIt 都使用这条路径。</p><h2>请求重绘</h2><p>调用 <code>wkeCreateWebView</code> 创建视图。需要为原生焦点和对话框指定宿主时，使用 <code>wkeSetHostWindow</code>。加载 HTML 之前通过 <code>wkeResize</code> 设置客户区尺寸。注册一次 <code>wkeOnRepaintRequested(view, dirty, hwnd)</code>。如果已有待绘制内容，注册过程中就可能触发回调。</p><div class="block"><div class="tools">c<button>复制</button></div><pre>static void WKE_CALL dirty(wkeWebView* view, void* context) {
+    InvalidateRect((HWND)context, NULL, FALSE);
+}
+
+static void paint(HWND hwnd, wkeWebView* view) {
+    PAINTSTRUCT ps;
+    HDC dest = BeginPaint(hwnd, &amp;ps);
+    wkeRepaintIfNeeded(view);
+    HDC src = (HDC)wkeGetViewDC(view);
+    RECT r = ps.rcPaint;
+    if (src &amp;&amp; !IsRectEmpty(&amp;r))
+        BitBlt(dest, r.left, r.top, r.right-r.left, r.bottom-r.top,
+               src, r.left, r.top, SRCCOPY);
+    EndPaint(hwnd, &amp;ps);
+}</pre></div><p>在 WM_PAINT 中调用 paint。视图从干净变为待绘制时发出通知，后续变化合并到这一帧。不要在通知中销毁视图或同步重入绘制。<code>wkeOnPaintUpdated</code> 在绘制之后触发，无法唤醒还在等待绘制首帧的宿主。</p><h2>选择输出方式</h2><ul><li>普通窗口直接从 WKE 的内存 DC 复制无效区域。该 DC 归引擎所有，调用方不要释放。</li><li>需要读取像素时，给 <code>wkePaint2</code> 准备至少宽 × 高 × 4 字节的缓冲区，行跨度传宽 × 4。视图改变大小时同步调整缓冲区。</li><li>自己维护消息循环时，派发 UI 线程上所有窗口的消息，包括 WebKit 的隐藏计时器窗口。只处理可见 HWND 的消息可能导致计时器停摆。</li></ul><h2>转发输入</h2><div class="block"><div class="tools">c<button>复制</button></div><pre>// Inside the host window procedure. Include windowsx.h.
+case WM_MOUSEMOVE:
+    wkeFireMouseEvent(view, msg, GET_X_LPARAM(lp), GET_Y_LPARAM(lp),
+                      (unsigned)wp);
+    return 0;
+case WM_MOUSEWHEEL: {
+    POINT pt = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
+    ScreenToClient(hwnd, &amp;pt);
+    wkeFireMouseWheelEvent(view, pt.x, pt.y,
+        GET_WHEEL_DELTA_WPARAM(wp), LOWORD(wp));
+    return 0;
+}</pre></div><p>按下、松开、鼠标移出和右键菜单分别转发。拖动时捕获鼠标，松开时释放。焦点切换调用 <code>wkeSetFocus</code> 和 <code>wkeKillFocus</code>。虚拟键通过 <code>wkeFireKeyDownEvent</code> 和 <code>wkeFireKeyUpEvent</code> 传递，字符消息走 <code>wkeFireKeyPressEvent</code>。</p><h2>缩放与清理</h2><p>WM_SIZE 时用非零客户区尺寸更新视图。DPI 变化时将缩放系数设为窗口 DPI 除以 96，避免重复缩放鼠标坐标。销毁宿主前用 <code>wkeOnRepaintRequested(view, NULL, NULL)</code> 取消通知，再调用 <code>wkeDestroyWebView</code>。完整实现见 <a href="https://github.com/cexer/zionjs/blob/master/src/wke_host.cpp">ZionJS 宿主</a>。</p>
+<footer><a href="windows.html">← 窗口与生命周期</a><a href="javascript.html">JavaScript 通信 →</a></footer>
+<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">许可说明</a> · <a href="https://github.com/cexer/wke/blob/master/demo/libwke/x64/wke.h">wke.h</a></p>
+</main></div></body></html>

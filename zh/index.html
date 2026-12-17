@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把 WebKit 嵌入 Windows · WKE</title>
+<link rel="stylesheet" href="../style.css"><script defer src="../site.js"></script></head>
+<body><header>
+<button id="menu" aria-label="目录" aria-expanded="false" aria-controls="side">☰</button>
+<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.4</span></a>
+<a hreflang="en" href="../index.html">English</a>
+<a href="https://github.com/cexer/wke">GitHub ↗</a></header>
+<div class="layout"><aside id="side"><nav><b>使用指南</b><a aria-current="page" href="index.html">快速开始</a><a href="windows.html">窗口与生命周期</a><a href="rendering.html">绘制与输入</a><a href="javascript.html">JavaScript 通信</a><a href="build.html">构建与分发</a><a href="api.html">C 接口索引</a><b>示例项目</b><a href="https://github.com/cexer/wke/tree/master/examples/hello">Counter ↗</a><a href="https://github.com/cexer/zionjs">ZionJS ↗</a><a href="https://github.com/cexer/ztrayit">ZTrayIt ↗</a></nav></aside>
+<main><div class="eyebrow">WIN64 &nbsp; / &nbsp; 快速开始</div><h1>把 WebKit 嵌入 Windows</h1><p class="lead">用 HTML 和 JavaScript 构建 Windows 桌面界面。从独立弹窗开始，再把同一份页面嵌入现有 Win32 窗口。</p><div class="actions"><a href="https://github.com/cexer/wke/tree/master/demo/libwke/x64">Win64 开发包 ↗</a><a href="api.html">浏览 172 个函数 →</a></div><div class="win"><img width="484" height="241" alt="点击一次后的计数器" src="../counter.png"></div><p>点击 +1 会调用 C 函数，右侧的数字是原生函数返回给 JavaScript 的值。</p><h2>1. 编译计数器</h2><p>克隆仓库，在 VS 2022 的 x64 本机工具命令提示符中切换到根目录，运行以下命令。</p><div class="block"><div class="tools">bat<button>复制</button></div><pre>git clone https://github.com/cexer/wke.git
+cd wke
+examples\hello\build.cmd
+build\hello\hello.exe</pre></div><p><a href="https://github.com/cexer/wke/blob/master/examples/hello/main.c">完整 C 源码 ↗</a></p><h2>2. 接入应用</h2><p>将 <code>demo/libwke/x64</code> 加入头文件及库搜索路径。链接 <code>wke.lib</code>，把 <code>wke.dll</code> 放到可执行文件旁。运行环境需要兼容的微软 x64 Visual C++ 运行库。</p><h2>3. 创建窗口</h2><div class="block"><div class="tools">c<button>复制</button></div><pre>#include &quot;wke.h&quot;
+
+static bool done;
+
+static void WKE_CALL closed(wkeWebView* view, void* context) {
+    done = true;
+}
+
+int main(void) {
+    wkeInitialize();
+    wkeWebView* view = wkeCreateWebWindow(
+        WKE_WINDOW_TYPE_POPUP, NULL, 100, 100, 500, 280);
+    if (!view) {
+        wkeFinalize();
+        return 1;
+    }
+    wkeOnWindowDestroy(view, closed, NULL);
+    wkeLoadHTML(view, &quot;&lt;!doctype html&gt;&lt;h1&gt;Hello, WKE&lt;/h1&gt;&quot;);
+    wkeShowWindow(view, true);
+    int result = wkeRunMessageLoop(&amp;done);
+    wkeFinalize();
+    return result;
+}</pre></div><p>关闭弹窗后视图随之销毁，销毁回调通知循环退出。不要重复释放指针。</p><h2>兼容性</h2><p>当前版本是单进程 WebKit 98096 移植版。脚本使用 ES5，CSS 请在目标 DLL 上实测。只加载可信内容，不向任意网页开放原生接口。</p>
+<footer><span></span><a href="windows.html">窗口与生命周期 →</a></footer>
+<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">许可说明</a> · <a href="https://github.com/cexer/wke/blob/master/demo/libwke/x64/wke.h">wke.h</a></p>
+</main></div></body></html>

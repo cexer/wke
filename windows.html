@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windows and the message loop · WKE</title>
+<link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
+<body><header>
+<button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side">☰</button>
+<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.4</span></a>
+<a hreflang="zh-CN" href="zh/windows.html">简体中文</a>
+<a href="https://github.com/cexer/wke">GitHub ↗</a></header>
+<div class="layout"><aside id="side"><nav><b>Handbook</b><a href="index.html">Get started</a><a aria-current="page" href="windows.html">Windows & lifecycle</a><a href="rendering.html">Painting & input</a><a href="javascript.html">JavaScript bridge</a><a href="build.html">Build & deploy</a><a href="api.html">C API reference</a><b>Examples</b><a href="https://github.com/cexer/wke/tree/master/examples/hello">Counter ↗</a><a href="https://github.com/cexer/zionjs">ZionJS ↗</a><a href="https://github.com/cexer/ztrayit">ZTrayIt ↗</a></nav></aside>
+<main><div class="eyebrow">WIN64 &nbsp; / &nbsp; Windows & lifecycle</div><h1>Windows and the message loop</h1><p>A WKE window combines an HWND and a web view. An embedded view only supplies the browser surface. Pick the owner before writing your loop.</p><h2>A standalone window</h2><p>Use <code>wkeCreateWebWindow</code> with <code>WKE_WINDOW_TYPE_POPUP</code> for a normal top-level window. The name describes the WKE mode. The implementation uses WS_OVERLAPPEDWINDOW. The transparent variant creates a layered popup. A control needs a parent HWND.</p><div class="block"><div class="tools">c<button>Copy</button></div><pre>wkeWebView* view = wkeCreateWebWindow(
+    WKE_WINDOW_TYPE_POPUP, NULL, 100, 100, 500, 280);
+if (!view) return 1;
+wkeSetWindowTitle(view, &quot;Preview&quot;);
+wkeLoadHTML(view, &quot;&lt;!doctype html&gt;&lt;p&gt;Ready&lt;/p&gt;&quot;);
+wkeShowWindow(view, true);</pre></div><p>This fragment assumes initialization. The <a href="index.html">first window</a> includes startup and shutdown. Use <code>wkeGetWindowHandle</code> only on a WKE-created window. A plain <code>wkeCreateWebView</code> does not supply a window.</p><h2>Loading is asynchronous</h2><p>Register callbacks before starting navigation. Use <code>wkeOnDocumentReady</code> for DOM work. A subframe can notify too. Compare the frame state with the main-frame state before changing shared UI.</p><div class="block"><div class="tools">c<button>Copy</button></div><pre>static void WKE_CALL ready(wkeWebView* view, void* user,
+                           const wkeDocumentReadyInfo* info) {
+    if (info-&gt;frameJSState != info-&gt;mainFrameJSState) return;
+    wkeRunJS(view, &quot;document.body.className=&#x27;ready&#x27;&quot;);
+}</pre></div><p>Use <code>wkeOnLoadingFinish</code> for success, failure or cancellation. A ready DOM does not guarantee that a frame has reached the screen. Copy any callback strings you need later.</p><h2>Closing and ownership</h2><ul><li><code>wkeOnWindowClosing</code> can veto closure by returning false. A tray application can hide the window and keep its loop running.</li><li><code>wkeOnWindowDestroy</code> is the end of ownership. Stop using the pointer and signal your loop. The wrapper releases the view during WM_DESTROY.</li><li>For multiple windows, keep a live count and end the application only when the last intended window closes.</li></ul><h2>Driving the loop</h2><p><code>wkeRunMessageLoop</code> services messages and scheduled repaint work. Pass a flag that remains alive throughout the call. The Win64 loop processes bounded batches before checking the next repaint. If your program already dispatches Windows messages, use the <a href="rendering.html">embedding path</a>. Keep all UI work on the owning thread.</p>
+<footer><a href="index.html">← Get started</a><a href="rendering.html">Painting & input →</a></footer>
+<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">Licenses</a> · <a href="https://github.com/cexer/wke/blob/master/demo/libwke/x64/wke.h">wke.h</a></p>
+</main></div></body></html>

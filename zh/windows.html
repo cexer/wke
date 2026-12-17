@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>窗口与消息循环 · WKE</title>
+<link rel="stylesheet" href="../style.css"><script defer src="../site.js"></script></head>
+<body><header>
+<button id="menu" aria-label="目录" aria-expanded="false" aria-controls="side">☰</button>
+<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.4</span></a>
+<a hreflang="en" href="../windows.html">English</a>
+<a href="https://github.com/cexer/wke">GitHub ↗</a></header>
+<div class="layout"><aside id="side"><nav><b>使用指南</b><a href="index.html">快速开始</a><a aria-current="page" href="windows.html">窗口与生命周期</a><a href="rendering.html">绘制与输入</a><a href="javascript.html">JavaScript 通信</a><a href="build.html">构建与分发</a><a href="api.html">C 接口索引</a><b>示例项目</b><a href="https://github.com/cexer/wke/tree/master/examples/hello">Counter ↗</a><a href="https://github.com/cexer/zionjs">ZionJS ↗</a><a href="https://github.com/cexer/ztrayit">ZTrayIt ↗</a></nav></aside>
+<main><div class="eyebrow">WIN64 &nbsp; / &nbsp; 窗口与生命周期</div><h1>窗口与消息循环</h1><p>WKE 窗口同时拥有 HWND 和网页视图。嵌入模式只提供绘制表面。先确定谁拥有窗口，再决定谁维护消息循环。</p><h2>创建独立窗口</h2><p>创建普通顶层窗口时，向 <code>wkeCreateWebWindow</code> 传入 <code>WKE_WINDOW_TYPE_POPUP</code>。这个名字指 WKE 的窗口模式，实际使用 WS_OVERLAPPEDWINDOW 样式。透明模式会创建分层弹窗，控件模式需要父 HWND。</p><div class="block"><div class="tools">c<button>复制</button></div><pre>wkeWebView* view = wkeCreateWebWindow(
+    WKE_WINDOW_TYPE_POPUP, NULL, 100, 100, 500, 280);
+if (!view) return 1;
+wkeSetWindowTitle(view, &quot;Preview&quot;);
+wkeLoadHTML(view, &quot;&lt;!doctype html&gt;&lt;p&gt;Ready&lt;/p&gt;&quot;);
+wkeShowWindow(view, true);</pre></div><p>这段代码假设已经初始化。完整启动和退出流程见<a href="index.html">快速开始</a>。<code>wkeGetWindowHandle</code> 只用于 WKE 自己创建的窗口。通过 <code>wkeCreateWebView</code> 得到的普通视图没有独立窗口。</p><h2>等待文档就绪</h2><p>加载前注册回调。需要访问 DOM 时使用 <code>wkeOnDocumentReady</code>。子框架也可能触发通知，更新全局界面前要比较当前框架与主框架的脚本状态。</p><div class="block"><div class="tools">c<button>复制</button></div><pre>static void WKE_CALL ready(wkeWebView* view, void* user,
+                           const wkeDocumentReadyInfo* info) {
+    if (info-&gt;frameJSState != info-&gt;mainFrameJSState) return;
+    wkeRunJS(view, &quot;document.body.className=&#x27;ready&#x27;&quot;);
+}</pre></div><p>通过 <code>wkeOnLoadingFinish</code> 区分成功、失败和取消。DOM 已就绪不代表屏幕已经出现完整画面。回调字符串需要长期使用时应立即复制。</p><h2>关闭与销毁</h2><ul><li><code>wkeOnWindowClosing</code> 返回 false 可阻止关闭。托盘程序可以在这里隐藏窗口并继续循环。</li><li><code>wkeOnWindowDestroy</code> 表示窗口生命周期结束。停止使用指针，并通知循环退出。窗口封装在 WM_DESTROY 期间释放视图。</li><li>多窗口应用建议维护存活计数，直到最后一个需要保留的窗口关闭再退出。</li></ul><h2>驱动消息循环</h2><p><code>wkeRunMessageLoop</code> 处理线程消息和计划重绘。退出标志在整个调用期间都必须有效。Win64 版本分批处理消息，再检查下一次重绘时间。如果应用已经有消息循环，可选择<a href="rendering.html">嵌入模式</a>。所有 UI 操作应在创建视图的线程执行。</p>
+<footer><a href="index.html">← 快速开始</a><a href="rendering.html">绘制与输入 →</a></footer>
+<p class="footnote">WebKit 98096 · <a href="https://github.com/cexer/wke/blob/master/LICENSES.md">许可说明</a> · <a href="https://github.com/cexer/wke/blob/master/demo/libwke/x64/wke.h">wke.h</a></p>
+</main></div></body></html>

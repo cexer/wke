@@ -1,0 +1,53 @@
+*{box-sizing:border-box}
+:root{--ink:#102a38;--sea:#086454;--line:#d8e2e1;--light:#edf6f3;--code:#102a38}
+body{font:16px/1.75 system-ui,"Segoe UI","Microsoft YaHei",sans-serif;margin:0;color:var(--ink);background:#fff}
+a{color:var(--sea);text-underline-offset:.18em}
+header{display:flex;align-items:center;gap:26px;position:sticky;z-index:3;top:0;height:70px;border-bottom:1px solid var(--line);background:#fff;padding:0 max(4%,calc((100% - 1280px)/2))}
+header a{font-size:14px;color:var(--ink);text-decoration:none}
+.logo{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:820;letter-spacing:-1.2px;margin-right:auto}
+.logo svg{width:33px;height:32px}
+header span,nav b,.meta,.eyebrow{font:600 12px/1.6 Consolas,monospace;letter-spacing:1px;color:var(--sea);text-transform:uppercase}
+header span{padding:3px 10px;border-radius:6px;background:var(--light);letter-spacing:.04em}
+.layout{margin:auto;display:grid;width:min(1280px,92%);grid-template-columns:238px minmax(0,1fr);gap:clamp(28px,6vw,100px)}
+aside{position:sticky;top:70px;overflow:auto;height:calc(100vh - 70px);border-right:1px solid var(--line);padding:34px 20px 52px 0;scrollbar-width:thin}
+nav b{display:block;margin:26px 0 8px 12px;color:#56727a}
+nav b:first-child{margin-top:0}
+nav a{display:block;font-size:14px;border-radius:6px;text-decoration:none;color:#365464;padding:7px 12px;margin-bottom:2px}
+nav a[aria-current],nav a:hover,footer a:hover{background:var(--light);color:var(--sea);font-weight:600}
+main{max-width:856px;min-width:0;padding:54px 0 72px}
+h1,h2,h3{line-height:1.2;letter-spacing:-.035em;text-wrap:balance;scroll-margin-top:95px}
+h1{font-size:clamp(34px,4.6vw,60px);margin:12px 0 24px}
+h2{margin:46px 0 16px;font-size:27px}
+h3{font-size:19px}
+p{max-width:76ch;margin:0 0 16px}li{margin:10px 0}
+.lead{font-size:19px;color:#405d6b}
+code,pre,.api{font:14px/1.7 Consolas,"Cascadia Code",monospace}
+code{background:var(--light);color:var(--sea);border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}
+pre{white-space:pre;overflow:auto;margin:0;padding:16px 22px 22px}
+.block{background:var(--code);color:#e5f4fa;border-radius:10px;margin:20px 0;overflow:hidden}
+.tools{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-bottom:1px solid #2d4854;font:13px Consolas,monospace;color:#85ebcd;text-transform:uppercase}
+button{cursor:pointer;background:none;border:0;color:inherit;font:inherit}
+.tools button{border:1px solid #49636d;color:#fff;border-radius:5px;padding:4px 10px}
+.win{margin:26px 0 18px;border-radius:14px;background:radial-gradient(#c8dcd5 1px,transparent 1px) 0 0/16px 16px,#eef6f3;padding:34px 5%}
+.win img{display:block;width:min(484px,100%);height:auto;margin:auto;box-shadow:0 7px 16px #102a3826;border-radius:6px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}
+.actions a,footer a{border:1px solid var(--line);padding:9px 17px;border-radius:7px;text-decoration:none;font-weight:600;font-size:14px}
+.actions a:first-child{color:#fff;background:var(--sea);border-color:var(--sea)}
+footer{display:flex;justify-content:space-between;margin-top:56px;border-top:1px solid var(--line);padding-top:25px;gap:8px}
+.footnote{font-size:13px;color:#526b74;margin-top:30px}
+input{display:block;width:100%;border-radius:8px;padding:12px 17px;font:inherit;color:var(--ink);border:1px solid #9ab4b1;margin:24px 0 10px}
+input:focus{outline:2px solid #009679}
+article{scroll-margin-top:90px;border:1px solid var(--line);border-radius:9px;margin:12px 0;padding:17px 20px}
+article:target{border-color:var(--sea);background:#f1fbf6}
+article a.api{font-weight:700;overflow-wrap:anywhere}
+article pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 0 0;line-height:1.55}
+article .src{font-size:12px;float:right;color:#53717b;font-weight:400}
+.group{color:#63767b;font-size:14px}
+#menu{display:none}
+[hidden]{display:none!important}
+@media(max-width:800px){
+ header{gap:16px;height:58px}header span{display:none}
+ .layout{display:block}aside{display:none;position:fixed;left:0;top:58px;height:calc(100vh - 58px);width:min(85%,320px);background:white;padding:24px;z-index:2;box-shadow:10px 20px 28px #102a3825}
+ aside.open{display:block}main{padding:30px 0}#menu{display:block;font-size:21px;padding:0}
+ h2{font-size:23px}article{padding:12px}pre,code{font-size:13px}footer a{padding:7px 10px}
+}
