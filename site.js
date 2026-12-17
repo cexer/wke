@@ -52,3 +52,13 @@ if(search){
     };
     reveal();
 }
+
+document.querySelectorAll(".gallery").forEach(gallery=>{
+    const buttons=gallery.querySelectorAll("button"), images=gallery.querySelectorAll("a");
+    buttons.forEach((button,index)=>button.addEventListener("click",()=>{
+        buttons.forEach((item,i)=>{
+            item.setAttribute("aria-pressed",String(i===index));
+            images[i].hidden=i!==index;
+        });
+    }));
+});
