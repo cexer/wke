@@ -1,0 +1,16 @@
+WKE
+Project: https://github.com/cexer/wke
+Original author: BlzFans
+License declaration: see wke.LICENSE.txt (LGPL, version unspecified).
+Windows x64 WKE 1.2.1.5: https://github.com/cexer/wke/tree/v1.2.1.5
+WebKit portability source and notices: 3d5dd6188d1e878be0fea120d7d40276585fbd95
+
+WebCore: Source/WebCore/LICENSE-APPLE, LICENSE-LGPL-2 and LICENSE-LGPL-2.1
+JavaScriptCore: Source/JavaScriptCore/COPYING.LIB
+dtoa: Source/JavaScriptCore/wtf/dtoa/COPYING and LICENSE
+ICU: 3rd_src/icu/LICENSE and Source/JavaScriptCore/icu/LICENSE
+These upstream notices are separate from the ZionJS license.
+
+This software is based in part on the work of the Independent JPEG Group.
+See the accompanying notices for libjpeg-turbo, curl, cairo, pixman, libpng, zlib, libxml2 and libxslt.
+SQLite 3.45.1: https://sqlite.org/copyright.html
