@@ -100,27 +100,31 @@ def start():
     snippet=readme.split("```c\n",1)[1].split("```",1)[0]
     text='<p class="lead">'+tr('Use HTML and JavaScript inside a native Windows application. Start with a popup, then move the same page into your existing Win32 window.', '用 HTML 和 JavaScript 构建 Windows 桌面界面。从独立弹窗开始，再把同一份页面嵌入现有 Win32 窗口。')+'</p>'
     text+=f'<div class="actions"><a href="{repo}#add-wke-to-your-application">'+tr('Win64 SDK','Win64 开发包')+' ↗</a><a href="api.html">'+tr('Browse 172 functions','浏览 172 个函数')+' →</a></div>'
+    text+='<div class="gallery"><div class="skins">'
+    skins=[('zionjs','Win98'),('zionjs-winxp','Windows XP'),('zionjs-default',tr('Modern','现代主题'))]
+    for i,(_,label) in enumerate(skins):
+        text+=f'<button type="button" aria-pressed="{str(i==0).lower()}">{label}</button>'
+    text+='</div>'
+    for i,(image,label) in enumerate(skins):
+        hidden=' hidden' if i else ''
+        text+=f'<a{hidden} href="{image}.png"><img width="1140" height="680" src="{image}.png" alt="ZionJS · {label}"></a>'
+    text+='</div><p><a href="https://github.com/cexer/zionjs/blob/master/bin/tests/gallary.xml">'+tr('ZionJS component gallery','ZionJS 组件画廊')+'</a> · '+tr('One XML view, three WKE themes. Select the image to enlarge it.','同一份 XML，三种 WKE 主题。点击截图查看原图。')+'</p>'
+    text+='<h2>'+tr('1. Build the counter','1. 编译计数器')+'</h2><p>'+tr('Clone the repository. In an x64 Native Tools Command Prompt for VS 2022, change to the repository root and run these commands.', '克隆仓库，在 VS 2022 的 x64 本机工具命令提示符中切换到根目录，运行以下命令。')+'</p>'
     text+='<div class="win"><img width="484" height="241" alt="'+tr('Counter after one click','点击一次后的计数器')+'" src="'+prefix+'counter.png"></div>'
     text+='<p>'+tr('The +1 button calls a function in C. The value on the right is the integer returned to JavaScript.', '点击 +1 会调用 C 函数，右侧的数字是原生函数返回给 JavaScript 的值。')+'</p>'
-    text+='<h2>'+tr('1. Build the counter','1. 编译计数器')+'</h2><p>'+tr('Clone the repository. In an x64 Native Tools Command Prompt for VS 2022, change to the repository root and run these commands.', '克隆仓库，在 VS 2022 的 x64 本机工具命令提示符中切换到根目录，运行以下命令。')+'</p>'
     text+=code('git -c core.autocrlf=false clone https://github.com/cexer/wke.git\ncd wke\nbuild.bat sdk\nbuild\\vs2022\\SDK\\hello.exe','bat')
     text+='<p><a href="'+code_url+'examples/hello/main.c">'+tr('Full C source','完整 C 源码')+' ↗</a></p>'
     text+='<h2>'+tr('2. Link your application','2. 接入应用')+'</h2>'+markdown(tr('Use `include/` for headers and `lib/` for libraries. Link `wke.lib` and copy `wke.dll` next to the executable. A compatible Microsoft Visual C++ x64 runtime is required.','头文件目录用 `include/`，库目录用 `lib/`。链接 `wke.lib`，把 `wke.dll` 放到可执行文件旁。运行环境需要兼容的微软 x64 Visual C++ 运行库。'))
     text+='<h2>'+tr('3. Open a window','3. 创建窗口')+'</h2>'+code(snippet,'c')
     text+=markdown(tr('Closing the popup destroys its view. The destroy callback signals the loop to return. Never release the same pointer twice.','关闭弹窗后视图随之销毁，销毁回调通知循环退出。不要重复释放指针。'))
     text+='<h2 id="projects">'+tr("Built with WKE","使用 WKE 的项目")+'</h2>'
-    for name, file, width, height, alt, description in [
-        ("ZionJS", "bin/tests/gallary.xml", 760, 470, tr("ZionJS component gallery", "ZionJS 组件示例"),
-         tr("ZionJS uses LuaJIT to turn XML templates into HTML. WKE renders the controls in the host process. This gallery uses the Win98 theme.",
-            "ZionJS 用 LuaJIT 将 XML 模板编译成 HTML，由 WKE 在宿主进程内绘制控件。这里展示的是 Win98 主题。")),
-        ("ZTrayIt", "bin/ui/app.xml", 880, 660, tr("ZTrayIt global settings", "ZTrayIt 全局设置"),
-         tr("ZTrayIt uses ZionJS and WKE for its settings window. Its native message loop handles tray icons and window management.",
-            "ZTrayIt 用 ZionJS 和 WKE 构建设置窗口，原生消息循环负责托盘图标和窗口管理。"))
-    ]:
-        project = "https://github.com/cexer/" + name.lower()
-        img = name.lower() + ".png"
-        text+=f'<h3><a href="{project}">{name} ↗</a></h3><p>{description} <a href="{project}/blob/master/{file}">{file.split("/")[-1]}</a></p>'
-        text+=f'<a class="project-shot" href="{img}"><img loading="lazy" src="{img}" alt="{alt}" width="{width}" height="{height}"></a>'
+    text+='<h3><a href="https://github.com/cexer/zionjs">ZionJS ↗</a></h3><p>'+tr(
+        'ZionJS uses LuaJIT to turn XML templates into HTML. WKE renders the controls in the host process.',
+        'ZionJS 用 LuaJIT 将 XML 模板编译成 HTML，由 WKE 在宿主进程内绘制控件。')+'</p>'
+    text+='<h3><a href="https://github.com/cexer/ztrayit">ZTrayIt ↗</a></h3><p>'+tr(
+        'ZTrayIt uses ZionJS and WKE for its settings window. Its native message loop handles tray icons and window management.',
+        'ZTrayIt 用 ZionJS 和 WKE 构建设置窗口，原生消息循环负责托盘图标和窗口管理。')+' <a href="https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml">app.xml</a></p>'
+    text+='<a class="project-shot" href="ztrayit.png"><img loading="lazy" src="ztrayit.png" alt="'+tr('ZTrayIt global settings','ZTrayIt 全局设置')+'" width="880" height="660"></a>'
     text+='<h2>'+tr('Compatibility','兼容性')+'</h2>'+markdown(tr('This is a single-process WebKit 98096 port. Use ES5, check CSS in the target DLL and load only trusted content. Do not expose native bindings to arbitrary web pages.','当前版本是单进程 WebKit 98096 移植版。脚本使用 ES5，CSS 请在目标 DLL 上实测。只加载可信内容，不向任意网页开放原生接口。'))
     return text
 

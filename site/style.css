@@ -53,3 +53,10 @@ article .src{font-size:12px;float:right;color:#53717b;font-weight:400}
 }
 .project-shot{display:block;margin:16px 0 36px}
 .project-shot img{display:block;max-width:100%;height:auto;box-shadow:0 4px 14px #102a3820}
+
+.gallery{margin:24px 0 12px;text-align:center}
+.skins{display:inline-flex;flex-wrap:wrap;justify-content:center;padding:3px;border:1px solid #c8dcd5;border-radius:9px}
+.skins button{cursor:pointer;padding:7px clamp(7px,2vw,18px);background:white;color:#24514d;border:0;border-radius:6px;font:600 14px/1.5 system-ui}
+.skins button[aria-pressed=true]{background:#076b5e;color:white}
+.gallery a[hidden]{display:none}
+.gallery img{display:block;width:100%;height:auto;margin:16px auto;cursor:zoom-in;box-shadow:0 5px 18px #102a3820}

@@ -4,11 +4,19 @@
 
 Build Windows desktop UIs with HTML, CSS, JavaScript and a native C API. The default target is x64. WKE can create a native window or draw into a memory DC that your existing Win32 window displays. JavaScript runs in the host process, so a page can call a C function and use its return value immediately.
 
-[![WKE Win64 counter showing the result of a JavaScript call to C](https://cexer.github.io/wke/counter.png)](examples/hello/main.c)
+The [ZionJS component gallery](https://github.com/cexer/zionjs/blob/master/bin/tests/gallary.xml) runs the same XML on WKE in three themes. Select a screenshot to see it at full size.
+
+[![ZionJS · Win98](https://cexer.github.io/zionjs/gallery/en_US/win98-gallery.png)](https://cexer.github.io/zionjs/gallery/en_US/win98-gallery.png)
+
+| Windows XP · Luna | Modern |
+| --- | --- |
+| [![ZionJS · Windows XP](https://cexer.github.io/zionjs/gallery/en_US/winxp-gallery.png)](https://cexer.github.io/zionjs/gallery/en_US/winxp-gallery.png) | [![ZionJS · Modern](https://cexer.github.io/zionjs/gallery/en_US/default-gallery.png)](https://cexer.github.io/zionjs/gallery/en_US/default-gallery.png) |
 
 The current x64 build is **1.2.1.5**, based on WebKit 98096. Use it for trusted local interfaces, tools and panels. It shares the process and privileges of its host. Keep untrusted web content away from native bindings. Target ES5 and test CSS on this engine before depending on new layout features.
 
 ## Run the example
+
+[![WKE Win64 counter showing the result of a JavaScript call to C](https://cexer.github.io/wke/counter.png)](examples/hello/main.c)
 
 Install the VS 2022 Desktop development with C++ workload and a Windows SDK. Build the [counter](examples/hello/main.c) at the repository root with the bundled 64-bit SDK.
 
@@ -76,9 +84,7 @@ An embedded view signals its first pending change with `wkeOnRepaintRequested`. 
 
 ### [ZionJS](https://github.com/cexer/zionjs)
 
-ZionJS uses LuaJIT to compile XML component templates into HTML that WKE renders in the same process. The [component gallery](https://github.com/cexer/zionjs/blob/master/bin/tests/gallary.xml) shows the Win98 theme.
-
-[![ZionJS component gallery in the Win98 theme](https://cexer.github.io/wke/zionjs.png)](https://cexer.github.io/wke/zionjs.png)
+ZionJS uses LuaJIT to compile XML component templates into HTML that WKE renders in the same process.
 
 ### [ZTrayIt](https://github.com/cexer/ztrayit)
 

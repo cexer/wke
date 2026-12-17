@@ -4,11 +4,19 @@
 
 WKE 用 HTML、CSS、JavaScript 和原生 C 接口构建 Windows 桌面 UI，默认目标为 x64。可以直接创建原生窗口，也可以让 WKE 在内存中绘制，再由已有的 Win32 窗口显示。JavaScript 和宿主在同一进程中运行，页面可以直接调用 C 函数并取得返回值。
 
-[![WKE 的 Win64 计数器，点击后显示来自 C 的计数](https://cexer.github.io/wke/counter.png)](examples/hello/main.c)
+[ZionJS 组件画廊](https://github.com/cexer/zionjs/blob/master/bin/tests/gallary.xml) 在 WKE 中用同一份 XML 展示三种主题。点击截图可查看原图。
+
+[![ZionJS · Win98](https://cexer.github.io/zionjs/gallery/zh_CN/win98-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/win98-gallery.png)
+
+| Windows XP · Luna | 现代主题 |
+| --- | --- |
+| [![ZionJS · Windows XP](https://cexer.github.io/zionjs/gallery/zh_CN/winxp-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/winxp-gallery.png) | [![ZionJS · 现代主题](https://cexer.github.io/zionjs/gallery/zh_CN/default-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/default-gallery.png) |
 
 当前 x64 版本是 **1.2.1.5**，基于 WebKit 98096，适合本地工具、设置窗口和嵌入式面板。页面与宿主共享进程和权限。只加载可信内容，不向不可信页面开放原生接口。脚本建议使用 ES5，采用新 CSS 特性前先在实际内核上验证。
 
 ## 运行示例
+
+[![WKE 的 Win64 计数器，点击后显示来自 C 的计数](https://cexer.github.io/wke/counter.png)](examples/hello/main.c)
 
 安装 VS 2022 的 C++ 桌面开发工具和 Windows SDK。在仓库根目录使用自带的 64 位开发包编译计数器。
 
@@ -76,9 +84,7 @@ int main(void) {
 
 ### [ZionJS](https://github.com/cexer/zionjs)
 
-ZionJS 用 LuaJIT 把 XML 组件模板编译为 HTML，交给 WKE 在进程内绘制。下面的 [组件示例](https://github.com/cexer/zionjs/blob/master/bin/tests/gallary.xml) 展示了 Win98 主题下的常用控件。
-
-[![ZionJS 组件示例，Win98 主题](https://cexer.github.io/wke/zh/zionjs.png)](https://cexer.github.io/wke/zh/zionjs.png)
+ZionJS 用 LuaJIT 把 XML 组件模板编译为 HTML，交给 WKE 在进程内绘制。
 
 ### [ZTrayIt](https://github.com/cexer/ztrayit)
 

@@ -13,4 +13,4 @@ python -B site\check.py
 
 For a documentation-only build you can reuse the published counter.png in build/handbook. The build and checks produce no tracked artifacts. Publish the contents of build/handbook, including .nojekyll, to the root of the gh-pages branch. Keep temporary build files, private screenshots and logs out of both branches.
 
-The Pages branch holds the curated example images. Keep `zionjs.png` and `ztrayit.png` in both the handbook root (English) and `zh/` (Simplified Chinese). Use the Win98 main view from the ZionJS gallery and the corresponding ZTrayIt `docs/images/{en,zh}/shot_options.png`. Both READMEs link directly to these PNGs.
+The Pages branch holds curated images in its root (English) and in `zh/` (Simplified Chinese). Copy the corresponding ZionJS `gallery/{en_US,zh_CN}/{win98,winxp,default}-gallery.png` files to `zionjs.png`, `zionjs-winxp.png` and `zionjs-default.png`. Keep `ztrayit.png` for the settings window. Both READMEs use the same three source images on ZionJS Pages.
