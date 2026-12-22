@@ -58,7 +58,7 @@
     <ClCompile Include="..\wke\wkeDragClient.cpp" />
     <ClCompile Include="..\wke\wkeEditorClient.cpp" />
     <ClCompile Include="..\wke\wkeFrameLoaderClient.cpp" />
-    <ClCompile Include="..\wke\wkeInspectorClient.cpp" />
+    <ClCompile Include="..\wke\wkeDevToolsClient.cpp" />
     <ClCompile Include="..\wke\wkePlatformStrategies.cpp" />
     <ClCompile Include="..\wke\wkePopupMenu.cpp" />
     <ClCompile Include="..\wke\wkeString.cpp" />
@@ -75,7 +75,7 @@
     <ClInclude Include="..\wke\wkeDragClient.h" />
     <ClInclude Include="..\wke\wkeEditorClient.h" />
     <ClInclude Include="..\wke\wkeFrameLoaderClient.h" />
-    <ClInclude Include="..\wke\wkeInspectorClient.h" />
+    <ClInclude Include="..\wke\wkeDevToolsClient.h" />
     <ClInclude Include="..\wke\wkePlatformStrategies.h" />
     <ClInclude Include="..\wke\wkePopupMenu.h" />
     <ClInclude Include="..\wke\wkeString.h" />

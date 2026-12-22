@@ -13,7 +13,7 @@ dumpbin /headers bin\wke.dll
 dumpbin /dependents bin\wke.dll
 ~~~
 
-Look for machine 8664 and PE32+. The DLL file version is 1.2.1.5. The engine's wkeGetVersion reports only the major and minor version. Inspect the DLL that your process actually loads when diagnosing a mismatch.
+Look for machine 8664 and PE32+. The DLL file version is 1.3.1.5. The engine's wkeGetVersion reports only the major and minor version. Inspect the DLL that your process actually loads when diagnosing a mismatch.
 
 ## Rebuild the engine
 

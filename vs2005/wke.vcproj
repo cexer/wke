@@ -211,11 +211,11 @@
 			>
 		</File>
 		<File
-			RelativePath="..\wke\wkeInspectorClient.cpp"
+			RelativePath="..\wke\wkeDevToolsClient.cpp"
 			>
 		</File>
 		<File
-			RelativePath="..\wke\wkeInspectorClient.h"
+			RelativePath="..\wke\wkeDevToolsClient.h"
 			>
 		</File>
 		<File

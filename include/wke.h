@@ -191,6 +191,14 @@ WKE_API void        WKE_CALL wkeSetTransparent(wkeWebView* webView, bool transpa
 WKE_API void        WKE_CALL wkeSetUserAgent(wkeWebView* webView, const utf8* userAgent);
 WKE_API void        WKE_CALL wkeSetUserAgentW(wkeWebView* webView, const wchar_t* userAgent);
 
+// DevTools: UI thread only, one debug target per process. JSON is UTF-8.
+// Messages are borrowed for the callback. Send copies and queues a request;
+// true means queued, not that the backend accepted the command.
+typedef void (WKE_CALL *wkeDevToolsMessageCallback)(wkeWebView* view, void* opaque, const utf8* json);
+WKE_API bool WKE_CALL wkeAttachDevTools(wkeWebView* view, wkeDevToolsMessageCallback callback, void* opaque);
+WKE_API bool WKE_CALL wkeSendToDevTools(wkeWebView* view, const utf8* json);
+WKE_API bool WKE_CALL wkeDetachDevTools(wkeWebView* view);
+
 WKE_API void        WKE_CALL wkeLoadURL(wkeWebView* webView, const utf8* url);
 WKE_API void        WKE_CALL wkeLoadURLW(wkeWebView* webView, const wchar_t* url);
 WKE_API void        WKE_CALL wkePostURL(wkeWebView* wkeView,const utf8* url, const char* postData,int  postLen);

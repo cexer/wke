@@ -2,7 +2,7 @@
 #include "wkeChromeClient.h"
 #include "wkeFrameLoaderClient.h"
 #include "wkeContextMenuClient.h"
-#include "wkeInspectorClient.h"
+#include "wkeDevToolsClient.h"
 #include "wkeEditorClient.h"
 #include "wkeDragClient.h"
 
@@ -42,6 +42,7 @@ namespace wke
 
     CWebView::~CWebView()
     {
+        m_devTools->detach();
         delete m_graphicsContext;
         m_mainFrame->loader()->detachFromParent();
     }
@@ -1418,7 +1419,8 @@ namespace wke
         WebCore::Page::PageClients pageClients;
         pageClients.chromeClient = new ChromeClient(this);
         pageClients.contextMenuClient = new ContextMenuClient;
-        pageClients.inspectorClient = new InspectorClient;
+        m_devTools = new DevToolsClient(this);
+        pageClients.inspectorClient = m_devTools;
         pageClients.editorClient = new EditorClient;
         pageClients.dragClient = new DragClient;
 

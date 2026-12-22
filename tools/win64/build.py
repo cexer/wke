@@ -24,6 +24,9 @@ def prepare(src, kit):
     rev = subprocess.check_output(["git", "-C", kit, "rev-parse", "HEAD"], text=True).strip()
     if rev != KIT_REV:
         raise ValueError(f"Expected WebKit porting kit {KIT_REV}, got {rev}")
+    # CMake globs staged wke/*.cpp, so discard the former client after a source rename.
+    (src/"wke/wkeInspectorClient.cpp").unlink(missing_ok=True)
+    (src/"wke/wkeInspectorClient.h").unlink(missing_ok=True)
     # Use only sources. The legacy 32-bit import libraries are not link inputs.
     ignore = shutil.ignore_patterns(".git", "*.pdb", "*.obj", "*.dll", "*.lib", "*.ilk", "__pycache__")
     for name in ["wke", "Source", "3rd_src", "WebKitLibraries"]:

@@ -13,7 +13,7 @@ dumpbin /headers bin\wke.dll
 dumpbin /dependents bin\wke.dll
 ~~~
 
-确认输出包含 machine 8664 和 PE32+。DLL 文件版本为 1.2.1.5。wkeGetVersion 只报告主、次版本。排查版本不一致时要核对进程实际加载的 DLL。
+确认输出包含 machine 8664 和 PE32+。DLL 文件版本为 1.3.1.5。wkeGetVersion 只报告主、次版本。排查版本不一致时要核对进程实际加载的 DLL。
 
 ## 编译内核
 

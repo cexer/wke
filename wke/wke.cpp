@@ -20,6 +20,7 @@
 //cexer: 必须包含在后面，因为其中的 wke.h -> windows.h 会定义 max、min，导致 WebCore 内部的 max、min 出现错乱。
 #include "wkeString.h"
 #include "wkeWebView.h"
+#include "wkeDevToolsClient.h"
 #include "wkeWebWindow.h"
 #include <shlwapi.h>
 
@@ -132,7 +133,7 @@ void wkeUpdate()
 
 
 #define MAJOR_VERSION   (1)
-#define MINOR_VERSION   (2)
+#define MINOR_VERSION   (3)
 #define WEBKIT_BUILD    (98096)
 
 unsigned int wkeGetVersion()
@@ -810,6 +811,21 @@ wkeWebView* wkeGetWebView(const char* name)
     return 0;
 }
 
+bool wkeAttachDevTools(wkeWebView* view, wkeDevToolsMessageCallback callback, void* opaque)
+{
+    return s_webViews.contains(view) && view->devTools()->attach(callback, opaque);
+}
+
+bool wkeSendToDevTools(wkeWebView* view, const utf8* json)
+{
+    return s_webViews.contains(view) && view->devTools()->send(json);
+}
+
+bool wkeDetachDevTools(wkeWebView* view)
+{
+    return s_webViews.contains(view) && view->devTools()->detach();
+}
+
 void wkeDestroyWebView(wkeWebView* webView)
 {
     size_t pos = s_webViews.find(webView);
@@ -817,6 +833,7 @@ void wkeDestroyWebView(wkeWebView* webView)
     ASSERT(pos != notFound);
     if (pos != notFound)
     {
+        if (webView->devTools()->deferDestroy()) return;
         s_webViews.remove(pos);
         delete webView;
     }

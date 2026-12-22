@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>WKE DevTools | Counter</title>
+<style>
+body { margin: 30px; background: #102a38; color: white; font: 16px "Segoe UI", sans-serif; }
+button { background: #85ebcd; color: #102a38; border: 0; width: 160px; height: 44px; font: inherit; cursor: pointer; }
+output { margin-left: 20px; font-size: 22px; }
+</style>
+<button id="add">Add and double</button><output id="total">0</output>
+<p>Set a breakpoint on <code>total += amount;</code> and inspect <code>total</code>.</p>
+<script>
+function doubleValue(value) {
+    var result = value * 2;
+    return result;
+}
+function increment() {
+    var amount = 3;
+    var total = Number(document.getElementById("total").textContent);
+    total += amount;
+    total = doubleValue(total);
+    document.getElementById("total").textContent = total;
+}
+document.getElementById("add").onclick = increment;
+</script>
+</html>

@@ -3,6 +3,7 @@ from pathlib import Path
 import hashlib
 import re
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -20,7 +21,7 @@ output = dist / f"WKE-{version}-x64.zip"
 if output.exists():
     raise FileExistsError(output)
 paths = ["bin/wke.dll", "lib/wke.lib", "include/wke.h", "examples/hello/main.c",
-         "examples/hello/build.cmd", "README.md", "README.zh_CN.md", "LICENSES.md",
+         "examples/hello/build.cmd", "examples/devtools/index.html", "examples/devtools/test.py", "README.md", "README.zh_CN.md", "LICENSES.md",
          "build.bat", "vs2022.bat", "vs2022/wke.sln", "vs2022/common.props",
          "vs2022/hello.vcxproj", "vs2022/WebCore.vcxproj", "vs2022/wke.vcxproj",
          "tools/win64/README.md"]
@@ -55,5 +56,6 @@ with tempfile.TemporaryDirectory(dir=dist) as tmp:
             raise ValueError("Bad ZIP checksum")
         archive.extractall(extracted)
     subprocess.run([str(extracted/"bin/hello.exe"),"--test"],cwd=extracted,timeout=10,check=True)
+    subprocess.run([sys.executable,"-B",str(extracted/"examples/devtools/test.py")],cwd=extracted,timeout=30,check=True)
     candidate.rename(output)
 print(output,output.stat().st_size,hashlib.sha256(output.read_bytes()).hexdigest())

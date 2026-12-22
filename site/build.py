@@ -29,6 +29,7 @@ pages = [
 groups = {
     "wkeInitialize": ("Engine", "引擎初始化", "Initialize on the UI thread and finalize once after closing all views.", "在 UI 线程初始化，所有视图关闭后再清理引擎。"),
     "wkeCreateWebView": ("Views","网页视图","A web view needs a size and a host to present its pixels.","创建后给视图指定尺寸，由宿主显示其像素。"),
+    "wkeAttachDevTools": ("DevTools","DevTools 调试","Attach on the UI thread. Send copies a UTF-8 JSON request. Handle asynchronous replies and debugger events in the callback. Only one target can attach at a time.","在 UI 线程连接调试目标。发送接口复制 UTF-8 JSON 请求，通过回调接收异步结果和事件。每个进程同时只连接一个目标。"),
     "wkeLoadURL": ("Navigation","加载与导航","Load trusted content. W variants accept wide strings. Wait for the appropriate callback.","只加载可信内容。W 后缀接受宽字符串，后续操作应等待对应回调。"),
     "wkeResize": ("Painting","尺寸与绘制","Use the view DC for GDI or a caller-owned buffer for pixels.","GDI 绘制可使用视图 DC，读取像素则使用自备缓冲区。"),
     "wkeCanGoBack": ("History & editing","历史与编辑","Check history before navigation. Editing commands act on the current selection.","导航前先检查历史，编辑命令作用于当前选区。"),
@@ -58,7 +59,7 @@ for number,line in enumerate((root/header).read_text("utf8").splitlines(),1):
     assert name not in names
     names.add(name)
     sections[section].append((name,number,result+" WKE_CALL "+name+re.sub(r'\s+',' ',params)))
-assert len(names)==172 and sections.keys()==groups.keys()
+assert len(names)==175 and sections.keys()==groups.keys()
 
 def inline(value):
     value=escape(value, quote=False)
@@ -86,8 +87,8 @@ def markdown(text):
     return ''.join(blocks)
 
 def reference():
-    text = '<p class="lead">'+tr('Search all 172 exported functions by name, parameter or return type. Select a function to link directly to it.', '按名称、参数或返回类型搜索 172 个导出函数。点击函数名可直接定位。')+'</p>'
-    text+='<input type="search" id="query" aria-label="'+tr('Filter functions','筛选函数')+'" placeholder="'+tr('Search the C header    /','搜索 C 接口    /')+'"><span class="group"><span id="matches">172</span> / 172</span>'
+    text = '<p class="lead">'+tr('Search all 175 exported functions by name, parameter or return type. Select a function to link directly to it.', '按名称、参数或返回类型搜索 175 个导出函数。点击函数名可直接定位。')+'</p>'
+    text+='<input type="search" id="query" aria-label="'+tr('Filter functions','筛选函数')+'" placeholder="'+tr('Search the C header    /','搜索 C 接口    /')+'"><span class="group"><span id="matches">175</span> / 175</span>'
     for key,items in sections.items():
         text+=f'<section class="reference"><h2 id="group-{key}">{groups[key][zh]}</h2><p>{groups[key][2+zh]}</p>'
         for name,num,signature in items:
@@ -99,7 +100,7 @@ def start():
     readme=(root/tr("README.md","README.zh_CN.md")).read_text("utf8")
     snippet=readme.split("```c\n",1)[1].split("```",1)[0]
     text='<p class="lead">'+tr('Use HTML and JavaScript inside a native Windows application. Start with a popup, then move the same page into your existing Win32 window.', '用 HTML 和 JavaScript 构建 Windows 桌面界面。从独立弹窗开始，再把同一份页面嵌入现有 Win32 窗口。')+'</p>'
-    text+=f'<div class="actions"><a href="{repo}#add-wke-to-your-application">'+tr('Win64 SDK','Win64 开发包')+' ↗</a><a href="api.html">'+tr('Browse 172 functions','浏览 172 个函数')+' →</a></div>'
+    text+=f'<div class="actions"><a href="{repo}#add-wke-to-your-application">'+tr('Win64 SDK','Win64 开发包')+' ↗</a><a href="api.html">'+tr('Browse 175 functions','浏览 175 个函数')+' →</a></div>'
     text+='<div class="gallery"><div class="skins">'
     skins=[('zionjs','Win98'),('zionjs-winxp','Windows XP'),('zionjs-default',tr('Modern','现代主题'))]
     for i,(_,label) in enumerate(skins):
@@ -166,7 +167,7 @@ for zh in (0,1):
 <link rel="stylesheet" href="{prefix}style.css"><script defer src="{prefix}site.js"></script></head>
 <body><header>
 <button id="menu" aria-label="{tr('Menu','目录')}" aria-expanded="false" aria-controls="side">☰</button>
-<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.2.1.5</span></a>
+<a class="logo" href="index.html"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#076b5e" d="M0 3h8l5 16 5-11 5 11 5-16h8l-9 26h-7l-2-6-2 6H9Z"/></svg>WKE <span>1.3.1.5</span></a>
 <a hreflang="{tr('zh-CN','en')}" href="{tr('zh/','../')}{key}.html">{tr('简体中文','English')}</a>
 <a href="{repo}">GitHub ↗</a></header>
 <div class="layout"><aside id="side"><nav>{nav}</nav></aside>

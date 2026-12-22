@@ -12,7 +12,7 @@ The [ZionJS component gallery](https://github.com/cexer/zionjs/blob/master/bin/t
 | --- | --- |
 | [![ZionJS · Windows XP](https://cexer.github.io/zionjs/gallery/en_US/winxp-gallery.png)](https://cexer.github.io/zionjs/gallery/en_US/winxp-gallery.png) | [![ZionJS · Modern](https://cexer.github.io/zionjs/gallery/en_US/default-gallery.png)](https://cexer.github.io/zionjs/gallery/en_US/default-gallery.png) |
 
-The current x64 build is **1.2.1.5**, based on WebKit 98096. Use it for trusted local interfaces, tools and panels. It shares the process and privileges of its host. Keep untrusted web content away from native bindings. Target ES5 and test CSS on this engine before depending on new layout features.
+The current x64 build is **1.3.1.5**, based on WebKit 98096. Use it for trusted local interfaces, tools and panels. It shares the process and privileges of its host. Keep untrusted web content away from native bindings. Target ES5 and test CSS on this engine before depending on new layout features.
 
 ## Run the example
 
@@ -69,6 +69,16 @@ int main(void) {
 ```
 
 In this example closing the popup destroys its view. The callback posts `WM_QUIT` on the UI thread. Do not destroy the same pointer again.
+
+## Debug JavaScript in a WebView
+
+Run the [offscreen counter demo](examples/devtools/index.html) with 64-bit Python from the SDK root.
+
+    python examples/devtools/test.py
+
+Call `wkeAttachDevTools(view, callback, opaque)` on the UI thread. Send a UTF-8 JSON request such as `{"id":1,"method":"Debugger.enable"}` through `wkeSendToDevTools`. Pump Win32 messages and wait for the matching reply before loading a page that needs startup breakpoints. A successful send means the request was queued. Copy callback data before returning. `wkeDetachDevTools` stops callbacks and resumes a paused target. Cleanup is deferred when invoked inside a callback or pause.
+
+The [test client](examples/devtools/test.py) sets a zero-based line breakpoint, inspects locals, steps into and out of a function and checks the updated DOM. This WebKit protocol supports one attached target per process. Keep the client trusted and avoid synchronous waits in callbacks. A pause request needs the UI thread to dispatch it.
 
 ## Choose how to host the page
 

@@ -39,6 +39,8 @@ namespace wke
 {
 
 
+class DevToolsClient;
+
 struct CWebViewHandler
 {
     wkeTitleChangedCallback titleChangedCallback;
@@ -192,6 +194,7 @@ public:
 
     void setEditable(bool editable);
 
+    DevToolsClient* devTools() const { return m_devTools; }
     WebCore::Page* page() const { return m_page.get(); }
     WebCore::Frame* mainFrame() const { return m_mainFrame; }
 
@@ -229,9 +232,9 @@ protected:
     friend class DrawClient;
     friend class EditorClient;
     friend class FrameLoaderClient;
-    friend class InspectorClient;
     friend class PlatformStrategies;
 
+    DevToolsClient* m_devTools; // Owned by the WebCore page.
     OwnPtr<WebCore::Page> m_page;
     WebCore::Frame* m_mainFrame;
     wke::CString m_title;

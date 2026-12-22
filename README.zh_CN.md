@@ -12,7 +12,7 @@ WKE 用 HTML、CSS、JavaScript 和原生 C 接口构建 Windows 桌面 UI，默
 | --- | --- |
 | [![ZionJS · Windows XP](https://cexer.github.io/zionjs/gallery/zh_CN/winxp-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/winxp-gallery.png) | [![ZionJS · 现代主题](https://cexer.github.io/zionjs/gallery/zh_CN/default-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/default-gallery.png) |
 
-当前 x64 版本是 **1.2.1.5**，基于 WebKit 98096，适合本地工具、设置窗口和嵌入式面板。页面与宿主共享进程和权限。只加载可信内容，不向不可信页面开放原生接口。脚本建议使用 ES5，采用新 CSS 特性前先在实际内核上验证。
+当前 x64 版本是 **1.3.1.5**，基于 WebKit 98096，适合本地工具、设置窗口和嵌入式面板。页面与宿主共享进程和权限。只加载可信内容，不向不可信页面开放原生接口。脚本建议使用 ES5，采用新 CSS 特性前先在实际内核上验证。
 
 ## 运行示例
 
@@ -69,6 +69,16 @@ int main(void) {
 ```
 
 关闭这个弹窗时，WKE 会销毁关联的视图。回调在 UI 线程投递 `WM_QUIT`，不要再次销毁同一个指针。
+
+## 调试 WebView 中的 JavaScript
+
+在 SDK 根目录使用 64 位 Python 运行[离屏计数器示例](examples/devtools/index.html)。
+
+    python examples/devtools/test.py
+
+在 UI 线程调用 `wkeAttachDevTools(view, callback, opaque)` 连接目标，通过 `wkeSendToDevTools` 发送 UTF-8 JSON，例如 `{"id":1,"method":"Debugger.enable"}`。返回成功表示请求已入队。持续处理 Windows 消息，按 id 匹配回复。若要在首屏脚本中断下，等断点注册成功后再加载页面。回调中的字符串仅在本次调用期间有效。
+
+[测试客户端](examples/devtools/test.py) 演示行断点、读取局部变量、单步进入和跳出函数以及核对 DOM。协议行号从 0 开始。每个进程同时只连接一个目标。仅接入可信调试客户端，避免在回调里同步等待。暂停请求需要 UI 线程处理消息。调用 `wkeDetachDevTools` 会停止回调并恢复执行，在暂停或回调期间调用时延后清理。
 
 ## 选择接入方式
 
